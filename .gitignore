@@ -1,0 +1,17 @@
+*.o
+*.obj
+*.exe
+*.out
+*.app
+
+*.dSYM/
+*.su
+*.idb
+*.pdb
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+a
