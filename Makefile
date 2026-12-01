@@ -1,7 +1,7 @@
 CC=gcc
 CFLAGS=-O2 -Iinclude
 TARGET=a.out
-SRC=main.c command-line_arguments.c
+SRC=main.c command-line_arguments.c container.c
 SRCDIR=src
 OBJDIR=build
 OBJ=$(SRC:%.c=%.o)

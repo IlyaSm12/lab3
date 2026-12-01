@@ -72,7 +72,7 @@ ParseError parse_args(int argc, char *argv[], CliArgs *args)
             args->input_file = strip_quotes(a + LEN_IN_STR);
             continue;
         }
-        if (strcmp(a, "--in") == 0 || strcmp(a, "-i") == 0) {
+        if (strcmp(a, "-i") == 0) {
             if (i + 1 >= argc) return PARSE_ERR_MISSING_ARG;
             args->input_file = strip_quotes(argv[++i]);
             continue;
@@ -82,7 +82,7 @@ ParseError parse_args(int argc, char *argv[], CliArgs *args)
             args->output_file = strip_quotes(a + LEN_OUT_STR);
             continue;
         }
-        if (strcmp(a, "--out") == 0 || strcmp(a, "-o") == 0) {
+        if (strcmp(a, "-o") == 0) {
             if (i + 1 >= argc) return PARSE_ERR_MISSING_ARG;
             args->output_file = strip_quotes(argv[++i]);
             continue;
@@ -93,7 +93,7 @@ ParseError parse_args(int argc, char *argv[], CliArgs *args)
                 return PARSE_ERR_INVALID_VALUE;
             continue;
         }
-        if (strcmp(a, "--type") == 0 || strcmp(a, "-t") == 0) {
+        if (strcmp(a, "-t") == 0) {
             if (i + 1 >= argc) return PARSE_ERR_MISSING_ARG;
             if (!parse_sort_type(argv[++i], &args->sort_type))
                 return PARSE_ERR_INVALID_VALUE;
