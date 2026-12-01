@@ -8,35 +8,39 @@ typedef struct Node {
     struct Node *next;
 } Node;
 
+typedef struct Container Container;
+
+
 typedef struct {
+    void (*push)(Container *self, const Publication *pub);
+    Publication (*pop)(Container *self);
+    Publication (*peek)(const Container *self);
+    int (*is_empty)(const Container *self);
+} StackMethods;
+
+
+typedef struct {
+    int (*get_size)(const Container *self);
+    Publication (*get)(const Container *self, int index);
+    Node *(*begin)(const Container *self);
+    Node *(*end)(const Container *self);
+    Node *(*next)(const Node *node);
+    Node *(*prev)(const Node *node);
+    void (*insert)(Container *self, int index, const Publication *pub);
+    void (*erase)(Container *self, int index);
+    void (*swap)(Container *self, int index1, int index2);
+    void (*from_array)(Container *self, const Publication *array, int size);
+    Publication *(*to_array)(const Container *self, int *size);
+    void (*clear)(Container *self);
+} ContainerMethods;
+
+struct Container {
     Node *head;
     Node *tail;
     int size;
-} Container;
+    
+    StackMethods stack;
+    ContainerMethods methods;
+};
 
 void container_init(Container *container);
-
-int container_size(const Container *container);
-
-Publication container_get(const Container *container, int index);
-
-Node *container_begin(const Container *container);
-Node *container_end(const Container *container);
-
-Node *container_next(const Node *node);
-Node *container_prev(const Node *node);
-
-void container_push_front(Container *container, const Publication *pub);
-void container_push_back(Container *container, const Publication *pub);
-void container_insert(Container *container, int index, const Publication *pub);
-
-void container_pop_front(Container *container);
-void container_pop_back(Container *container);
-void container_erase(Container *container, int index);
-
-void container_swap(Container *container, int index1, int index2);
-
-void container_from_array(Container *container, const Publication *array, int size);
-Publication *container_to_array(const Container *container, int *size);
-
-void container_clear(Container *container);

@@ -9,8 +9,6 @@ int main(int argc, char *argv[])
     CliArgs args;
     
 
-    
-
     ParseError err = parse_args(argc, argv, &args);
     if (err != PARSE_SUCCESS) {
         fprintf(stderr, "Ошибка: %s\n", error_message(err));
