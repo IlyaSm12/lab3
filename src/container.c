@@ -272,21 +272,21 @@ void container_init(Container *container)
     container->tail = NULL;
     container->size = 0;
 
-    container->stack.push = stack_push;
-    container->stack.pop = stack_pop;
-    container->stack.peek = stack_peek;
-    container->stack.is_empty = stack_is_empty;
+    container->stack.push = &stack_push;
+    container->stack.pop = &stack_pop;
+    container->stack.peek = &stack_peek;
+    container->stack.is_empty = &stack_is_empty;
     
-    container->methods.get_size = get_size;
-    container->methods.get = get;
-    container->methods.begin = get_begin;
-    container->methods.end = get_end;
-    container->methods.next = get_next;
-    container->methods.prev = get_prev;
-    container->methods.insert = insert;
-    container->methods.erase = erase;
-    container->methods.swap = swap;
-    container->methods.from_array = from_array;
-    container->methods.to_array = to_array;
-    container->methods.clear = clear;
+    container->methods.get_size = &get_size;
+    container->methods.get = &get;
+    container->methods.begin = &get_begin;
+    container->methods.end = &get_end;
+    container->methods.next = &get_next;
+    container->methods.prev = &get_prev;
+    container->methods.insert = &insert;
+    container->methods.erase = &erase;
+    container->methods.swap = &swap;
+    container->methods.from_array = &from_array;
+    container->methods.to_array = &to_array;
+    container->methods.clear = &clear;
 }
