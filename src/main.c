@@ -3,10 +3,16 @@
 #include "csv.h"
 #include "print_table.h"
 #include "command-line_arguments.h"
+#include "sortings.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+
+
+
+
 
 int main(int argc, char *argv[])
 {
@@ -59,7 +65,7 @@ int main(int argc, char *argv[])
         // generate_data(out, args.generate_count);
         break;
     case MODE_SORT:
-        // sort_data(in, out, args.sort_type);
+        sort_data(in, out, args.sort_type);
         break;
     case MODE_PRINT:
         print_table(in, out);
@@ -68,7 +74,7 @@ int main(int argc, char *argv[])
         break;
     }
 
-    if (in != stdin)  fclose(in);
+    if (in != stdin) fclose(in);
     if (out != stdout) fclose(out);
 
     return EXIT_SUCCESS;

@@ -2,11 +2,14 @@
 
 #include "struct_publication.h"
 
-typedef struct Node {
+
+typedef struct Node Node;
+
+struct Node {
     Publication data;
-    struct Node *prev;
-    struct Node *next;
-} Node;
+    Node *prev;
+    Node *next;
+};
 
 typedef struct Container Container;
 
@@ -44,3 +47,4 @@ struct Container {
 };
 
 void container_init(Container *container);
+
