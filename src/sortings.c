@@ -195,8 +195,8 @@ void sort_data(FILE *in, FILE *out, SortType sort_type)
     else cmp = cmp_by_citations_asc;
 
     int n = c.methods.get_size(&c);
-    // quick_sort(&c, cmp, 0, n - 1);
-    cocktail_sort(&c, cmp);
+    quick_sort(&c, cmp, 0, n - 1);
+    // cocktail_sort(&c, cmp);
 
     write_csv(out, &c);
 
