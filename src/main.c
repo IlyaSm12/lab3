@@ -4,6 +4,7 @@
 #include "print_table.h"
 #include "command-line_arguments.h"
 #include "sortings.h"
+#include "generation.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -62,7 +63,7 @@ int main(int argc, char *argv[])
 
     switch (args.mode) {
     case MODE_GENERATE:
-        // generate_data(out, args.generate_count);
+        generate_data(out, args.generate_count);
         break;
     case MODE_SORT:
         sort_data(in, out, args.sort_type);
