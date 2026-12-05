@@ -19,61 +19,6 @@
 
 
 
-int cmp_by_year_asc(const void *a, const void *b)
-{
-    const Publication *pa = (const Publication *)a;
-    const Publication *pb = (const Publication *)b;
-    
-    int ay = pub_get_year(pa);
-    int by = pub_get_year(pb);
-    
-    if (ay < by) return -1;
-    if (ay > by) return 1;
-    return 0;
-}
-
-int cmp_by_year_desc(const void *a, const void *b)
-{
-    const Publication *pa = (const Publication *)a;
-    const Publication *pb = (const Publication *)b;
-    
-    int ay = pub_get_year(pa);
-    int by = pub_get_year(pb);
-    
-    if (ay > by) return -1;
-    if (ay < by) return 1;
-    return 0;
-}
-
-static int cmp_by_citations_asc(const Publication *a, const Publication *b)
-{
-    if (a->citations < b->citations)
-        return -1;
-    if (a->citations > b->citations)
-        return 1;
-    return 0;
-}
-
-static int cmp_by_citations_desc(const Publication *a, const Publication *b)
-{
-    if (a->citations > b->citations)
-        return -1;
-    if (a->citations < b->citations)
-        return 1;
-    return 0;
-}
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 void cocktail_sort(Container *c, Comparator cmp, size_t elem_size)
@@ -160,49 +105,11 @@ static int partition(Container *c, Comparator cmp, size_t elem_size, int low, in
     }
 }
 
-static void quick_sort(Container *c, Comparator cmp, size_t elem_size, int low, int high)
+void quick_sort(Container *c, Comparator cmp, size_t elem_size, int low, int high)
 {
     if (low < high) {
         int p = partition(c, cmp, elem_size, low, high);
         quick_sort(c, cmp, elem_size, low, p);
         quick_sort(c, cmp, elem_size, p + 1, high);
     }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void sort_data(FILE *in, FILE *out, SortType sort_type)
-{
-    Container c;
-    container_init(&c);
-
-    read_csv(in, &c);
-
-
-    Comparator cmp;
-    if(sort_type == SORT_DESC) cmp = cmp_by_year_desc;
-    else cmp = cmp_by_year_asc;
-
-    int n = c.methods.get_size(&c);
-    if (n > 1) {
-        quick_sort(&c, cmp, sizeof(Publication), 0, n - 1); 
-    }
-
-    write_csv(out, &c);
-    c.methods.clear(&c);
 }

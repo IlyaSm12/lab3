@@ -5,6 +5,7 @@
 #include "command-line_arguments.h"
 #include "sortings.h"
 #include "generation.h"
+#include "sort_data.h"
 
 #include <stdio.h>
 #include <stdlib.h>

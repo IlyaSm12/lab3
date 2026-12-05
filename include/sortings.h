@@ -9,4 +9,4 @@
 typedef int (*Comparator)(const void *a, const void *b);
 
 
-void sort_data(FILE *in, FILE *out, SortType sort_type);
+void quick_sort(Container *c, Comparator cmp, size_t elem_size, int low, int high);
