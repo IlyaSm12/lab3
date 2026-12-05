@@ -99,7 +99,7 @@ static Publication generate_random_publication()
 {
     Publication p = {0};
 
-    pub_set_title(&p, titles[rand()   % TITLES_COUNT]);
+    pub_set_title(&p, titles[rand() % TITLES_COUNT]);
     pub_set_author_surname(&p, surnames[rand() % SURNAME_COUNT]);
     pub_set_author_initials(&p, initials[rand() % INITIALS_COUNT]);
     pub_set_journal(&p, journals[rand() % JOURNAL_COUNT]);

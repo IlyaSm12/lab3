@@ -121,6 +121,18 @@ static Publication get(const Container *self, int index)
     return current->data;
 }
 
+static void set(Container *self, int index, const Publication *pub)
+{
+    if (index < 0 || index >= self->size) return;
+    
+    Node *current = self->head;
+    for (int i = 0; i < index; i++) {
+        current = current->next;
+    }
+    
+    pub_copy(&current->data, pub);
+}
+
 static Node *get_begin(const Container *self)
 {
     return self->head;
@@ -145,110 +157,92 @@ static Node *get_prev(const Node *node)
     return node->prev;
 }
 
+
 static void insert(Container *self, int index, const Publication *pub)
 {
     if (index < 0 || index > self->size) return;
-    
-    Container left, right;
-    container_init(&left);
-    container_init(&right);
-    
+
+    Container new_c;
+    container_init(&new_c);
+
     Node *current = self->head;
     int pos = 0;
-    
-    while (current) {
-        Publication data = current->data;
-        Node *next = current->next;
-        
-        if (pos < index) {
-            left.stack.push(&left, &data);
-        } else {
-            right.stack.push(&right, &data);
-        }
-        
-        current = next;
+
+    while (current && pos < index) {
+        new_c.stack.push(&new_c, &current->data);
+        current = current->next;
         pos++;
     }
-    
-    self->methods.clear(self);
 
-    int left_size = 0;
-    Publication *left_array = left.methods.to_array(&left, &left_size);
-    if (left_array) {
-        for (int i = 0; i < left_size; i++) {
-            self->stack.push(self, &left_array[i]);
-        }
-        free(left_array);
+    new_c.stack.push(&new_c, pub);
+
+    while (current) {
+        new_c.stack.push(&new_c, &current->data);
+        current = current->next;
     }
-    
-    self->stack.push(self, pub);
-    
-    int right_size = 0;
-    Publication *right_array = right.methods.to_array(&right, &right_size);
-    if (right_array) {
-        for (int i = 0; i < right_size; i++) {
-            self->stack.push(self, &right_array[i]);
-        }
-        free(right_array);
+
+    Node *old_head = self->head;
+    while (old_head) {
+        Node *next = old_head->next;
+        free(old_head);
+        old_head = next;
     }
-    
-    left.methods.clear(&left);
-    right.methods.clear(&right);
+
+    self->head = new_c.head;
+    self->tail = new_c.tail;
+    self->size = new_c.size;
+
+    new_c.head = NULL;
+    new_c.tail = NULL;
+    new_c.size = 0;
 }
 
 static void erase(Container *self, int index)
 {
     if (index < 0 || index >= self->size) return;
-    
-    if (index == 0) {
-        Node *temp = self->head;
-        self->head = self->head->next;
-        if (self->head) {
-            self->head->prev = NULL;
-        } else {
-            self->tail = NULL;
-        }
-        free(temp);
-        self->size--;
-        return;
-    }
-    
-    if (index == self->size - 1) {
-        self->stack.pop(self);
-        return;
-    }
-    
+
+    Container new_c;
+    container_init(&new_c);
+
     Node *current = self->head;
-    for (int i = 0; i < index; i++) {
+    int pos = 0;
+
+    while (current) {
+        if (pos != index) {
+            new_c.stack.push(&new_c, &current->data);
+        }
         current = current->next;
+        pos++;
     }
-    
-    current->prev->next = current->next;
-    current->next->prev = current->prev;
-    free(current);
-    self->size--;
+
+    Node *old_head = self->head;
+    while (old_head) {
+        Node *next = old_head->next;
+        free(old_head);
+        old_head = next;
+    }
+
+    self->head = new_c.head;
+    self->tail = new_c.tail;
+    self->size = new_c.size;
+
+    new_c.head = NULL;
+    new_c.tail = NULL;
+    new_c.size = 0;
 }
 
 static void swap(Container *self, int index1, int index2)
 {
-    if (index1 < 0 || index1 >= self->size ||
-        index2 < 0 || index2 >= self->size ||
+    int size = self->methods.get_size(self);
+    if (index1 < 0 || index1 >= size ||
+        index2 < 0 || index2 >= size ||
         index1 == index2) return;
     
-    Node *node1 = self->head;
-    for (int i = 0; i < index1; i++) {
-        node1 = node1->next;
-    }
+    Publication p1 = self->methods.get(self, index1);
+    Publication p2 = self->methods.get(self, index2);
     
-    Node *node2 = self->head;
-    for (int i = 0; i < index2; i++) {
-        node2 = node2->next;
-    }
-    
-    Publication temp;
-    pub_copy(&temp, &node1->data);
-    pub_copy(&node1->data, &node2->data);
-    pub_copy(&node2->data, &temp);
+    self->methods.set(self, index1, &p2);
+    self->methods.set(self, index2, &p1);
 }
 
 static void from_array(Container *self, const Publication *array, int size)
@@ -323,6 +317,7 @@ void container_init(Container *container)
     
     container->methods.get_size = &get_size;
     container->methods.get = &get;
+    container->methods.set = &set;
     container->methods.begin = &get_begin;
     container->methods.end = &get_end;
     container->methods.next = &get_next;

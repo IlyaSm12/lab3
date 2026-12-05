@@ -13,6 +13,8 @@ struct Node {
 
 typedef struct Container Container;
 
+void container_init(Container *container);
+
 
 typedef struct {
     void (*push)(Container *self, const Publication *pub);
@@ -25,6 +27,7 @@ typedef struct {
 typedef struct {
     int (*get_size)(const Container *self);
     Publication (*get)(const Container *self, int index);
+    void (*set)(Container *self, int index, const Publication *pub);
     Node *(*begin)(const Container *self);
     Node *(*end)(const Container *self);
     Node *(*next)(const Node *node);
@@ -46,5 +49,4 @@ struct Container {
     ContainerMethods methods;
 };
 
-void container_init(Container *container);
 
