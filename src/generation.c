@@ -99,16 +99,16 @@ static Publication generate_random_publication()
 {
     Publication p = {0};
 
-    strncpy(p.title, titles[rand()   % TITLES_COUNT], BUFF_SIZE - 1);
-    strncpy(p.author_surname, surnames[rand() % SURNAME_COUNT], BUFF_SIZE - 1);
-    strncpy(p.author_initials, initials[rand() % INITIALS_COUNT], BUFF_SIZE - 1);
-    strncpy(p.journal, journals[rand() % JOURNAL_COUNT], BUFF_SIZE - 1);
+    pub_set_title(&p, titles[rand()   % TITLES_COUNT]);
+    pub_set_author_surname(&p, surnames[rand() % SURNAME_COUNT]);
+    pub_set_author_initials(&p, initials[rand() % INITIALS_COUNT]);
+    pub_set_journal(&p, journals[rand() % JOURNAL_COUNT]);
 
-    p.year = MIN_YEAR_GENERATE + rand() % (MAX_YEAR_GENERATE - MIN_YEAR_GENERATE + 1);
-    p.volume = 1 + rand() % MAX_VOLUME_GENERATE;
-    p.in_rinc = (rand() % 2) == 1;
-    p.pages = 1 + rand() % MAX_PAGES_GENERATE;
-    p.citations = rand() % MAX_CITATIONS_GENERATE;
+    pub_set_year(&p, MIN_YEAR_GENERATE + rand() % (MAX_YEAR_GENERATE - MIN_YEAR_GENERATE + 1));
+    pub_set_volume(&p, 1 + rand() % MAX_VOLUME_GENERATE);
+    pub_set_in_rinc(&p, (rand() % 2) == 1);
+    pub_set_pages(&p, 1 + rand() % MAX_PAGES_GENERATE);
+    pub_set_citations(&p, rand() % MAX_CITATIONS_GENERATE);
 
     return p;
 }

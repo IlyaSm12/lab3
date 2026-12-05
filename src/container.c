@@ -1,5 +1,14 @@
 #include "container.h"
+#include "struct_publication.h"
 #include <stdlib.h>
+
+
+
+
+
+
+
+
 
 
 
@@ -16,7 +25,7 @@ static void stack_push(Container *self, const Publication *pub)
     Node *node = malloc(sizeof(Node));
     if (!node) return;
     
-    node->data = *pub;
+    pub_copy(&node->data, pub);
     node->prev = NULL;
     node->next = NULL;
     
@@ -39,7 +48,8 @@ static Publication stack_pop(Container *self)
         return empty;
     
     Node *temp = self->tail;
-    Publication data = temp->data;
+    Publication data;
+    pub_copy(&data, &temp->data);
     
     self->tail = self->tail->prev;
     if (self->tail) {
@@ -68,6 +78,19 @@ static int stack_is_empty(const Container *self)
 {
     return self->size == 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -126,41 +149,51 @@ static void insert(Container *self, int index, const Publication *pub)
 {
     if (index < 0 || index > self->size) return;
     
-    if (index == 0) {
-        Node *node = malloc(sizeof(Node));
-        if (!node) return;
-        node->data = *pub;
-        node->prev = NULL;
-        node->next = self->head;
-        
-        if (self->head) {
-            self->head->prev = node;
-        } else {
-            self->tail = node;
-        }
-        self->head = node;
-        self->size++;
-        return;
-    }
-    
-    if (index == self->size) {
-        self->stack.push(self, pub);
-        return;
-    }
+    Container left, right;
+    container_init(&left);
+    container_init(&right);
     
     Node *current = self->head;
-    for (int i = 0; i < index; i++) {
-        current = current->next;
+    int pos = 0;
+    
+    while (current) {
+        Publication data = current->data;
+        Node *next = current->next;
+        
+        if (pos < index) {
+            left.stack.push(&left, &data);
+        } else {
+            right.stack.push(&right, &data);
+        }
+        
+        current = next;
+        pos++;
     }
     
-    Node *node = malloc(sizeof(Node));
-    if (!node) return;
-    node->data = *pub;
-    node->prev = current->prev;
-    node->next = current;
-    current->prev->next = node;
-    current->prev = node;
-    self->size++;
+    self->methods.clear(self);
+
+    int left_size = 0;
+    Publication *left_array = left.methods.to_array(&left, &left_size);
+    if (left_array) {
+        for (int i = 0; i < left_size; i++) {
+            self->stack.push(self, &left_array[i]);
+        }
+        free(left_array);
+    }
+    
+    self->stack.push(self, pub);
+    
+    int right_size = 0;
+    Publication *right_array = right.methods.to_array(&right, &right_size);
+    if (right_array) {
+        for (int i = 0; i < right_size; i++) {
+            self->stack.push(self, &right_array[i]);
+        }
+        free(right_array);
+    }
+    
+    left.methods.clear(&left);
+    right.methods.clear(&right);
 }
 
 static void erase(Container *self, int index)
@@ -212,9 +245,10 @@ static void swap(Container *self, int index1, int index2)
         node2 = node2->next;
     }
     
-    Publication temp = node1->data;
-    node1->data = node2->data;
-    node2->data = temp;
+    Publication temp;
+    pub_copy(&temp, &node1->data);
+    pub_copy(&node1->data, &node2->data);
+    pub_copy(&node2->data, &temp);
 }
 
 static void from_array(Container *self, const Publication *array, int size)
@@ -235,7 +269,7 @@ static Publication *to_array(const Container *self, int *size)
     
     Node *current = self->head;
     for (int i = 0; i < self->size; i++) {
-        array[i] = current->data;
+        pub_copy(&array[i], &current->data);
         current = current->next;
     }
     
@@ -254,6 +288,16 @@ static void clear(Container *self)
     self->tail = NULL;
     self->size = 0;
 }
+
+
+
+
+
+
+
+
+
+
 
 
 
