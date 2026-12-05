@@ -2,7 +2,7 @@ CC=gcc
 CFLAGS=-O2 -Iinclude
 TARGET=a.out
 
-SRC=main.c command-line_arguments.c container.c print_table.c csv.c sortings.c generation.c
+SRC=main.c command-line_arguments.c container.c print_table.c csv.c sortings.c generation.c struct_publication.c
 
 SRCDIR=src
 TESTDIR=tests
