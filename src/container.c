@@ -8,6 +8,12 @@
 
 
 
+void container_init(Container *container);
+
+
+
+
+
 
 
 
@@ -119,6 +125,17 @@ static Publication get(const Container *self, int index)
         current = current->next;
     }
     return current->data;
+}
+
+static void *get_ptr(Container *self, int index)
+{
+    if (index < 0 || index >= self->size) return NULL;
+    
+    Node *current = self->head;
+    for (int i = 0; i < index; i++) {
+        current = current->next;
+    }
+    return &current->data;
 }
 
 static void set(Container *self, int index, const Publication *pub)
@@ -317,6 +334,7 @@ void container_init(Container *container)
     
     container->methods.get_size = &get_size;
     container->methods.get = &get;
+    container->methods.get_ptr = &get_ptr;
     container->methods.set = &set;
     container->methods.begin = &get_begin;
     container->methods.end = &get_end;

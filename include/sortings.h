@@ -6,7 +6,7 @@
 
 #include <stdio.h>
 
-typedef int (*Comparator)(const Publication *a, const Publication *b);
+typedef int (*Comparator)(const void *a, const void *b);
 
 
 void sort_data(FILE *in, FILE *out, SortType sort_type);

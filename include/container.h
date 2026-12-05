@@ -27,6 +27,7 @@ typedef struct {
 typedef struct {
     int (*get_size)(const Container *self);
     Publication (*get)(const Container *self, int index);
+    void *(*get_ptr)(Container *self, int index);
     void (*set)(Container *self, int index, const Publication *pub);
     Node *(*begin)(const Container *self);
     Node *(*end)(const Container *self);
