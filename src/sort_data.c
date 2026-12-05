@@ -18,7 +18,8 @@ void sort_data(FILE *in, FILE *out, SortType sort_type)
 
     int n = c.methods.get_size(&c);
     if (n > 1) {
-        quick_sort(&c, cmp, sizeof(Publication), 0, n - 1); 
+        quick_sort(&c, cmp, sizeof(Publication)); 
+        // cocktail_sort(&c, cmp, sizeof(Publication));
     }
 
     write_csv(out, &c);

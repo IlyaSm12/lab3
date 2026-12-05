@@ -26,12 +26,12 @@ void container_init(Container *container);
 
 
 
-static void stack_push(Container *self, const Publication *pub)
+static void stack_push(Container *self, const void *data)
 {
     Node *node = malloc(sizeof(Node));
     if (!node) return;
     
-    pub_copy(&node->data, pub);
+    pub_copy(&node->data, (const Publication *)data);
     node->prev = NULL;
     node->next = NULL;
     
@@ -46,16 +46,12 @@ static void stack_push(Container *self, const Publication *pub)
     self->size++;
 }
 
-static Publication stack_pop(Container *self)
+static void stack_pop(Container *self, void *out)
 {
-    Publication empty = {0};
-    
-    if (self->tail == NULL)
-        return empty;
+    if (self->tail == NULL) return;
     
     Node *temp = self->tail;
-    Publication data;
-    pub_copy(&data, &temp->data);
+    pub_copy((Publication *)out, &temp->data);
     
     self->tail = self->tail->prev;
     if (self->tail) {
@@ -66,18 +62,12 @@ static Publication stack_pop(Container *self)
     
     free(temp);
     self->size--;
-    
-    return data;
 }
 
-static Publication stack_peek(const Container *self)
+static void stack_peek(const Container *self, void *out)
 {
-    Publication empty = {0};
-    
-    if (self->tail == NULL)
-        return empty;
-    
-    return self->tail->data;
+    if (self->tail == NULL) return;
+    pub_copy((Publication *)out, &self->tail->data);
 }
 
 static int stack_is_empty(const Container *self)

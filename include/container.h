@@ -17,9 +17,9 @@ void container_init(Container *container);
 
 
 typedef struct {
-    void (*push)(Container *self, const Publication *pub);
-    Publication (*pop)(Container *self);
-    Publication (*peek)(const Container *self);
+    void (*push)(Container *self, const void *data);
+    void (*pop)(Container *self, void *out);
+    void (*peek)(const Container *self, void *out);
     int (*is_empty)(const Container *self);
 } StackMethods;
 

@@ -9,4 +9,5 @@
 typedef int (*Comparator)(const void *a, const void *b);
 
 
-void quick_sort(Container *c, Comparator cmp, size_t elem_size, int low, int high);
+void cocktail_sort(Container *c, Comparator cmp, size_t elem_size);
+void quick_sort(Container *c, Comparator cmp, size_t elem_size);
