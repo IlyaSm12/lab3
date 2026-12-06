@@ -202,6 +202,116 @@ TEST_BEGIN(read_csv_rinc_no_variants)
     remove(filename);
 TEST_END
 
+TEST_BEGIN(write_csv_basic)
+    const char *filename = "test_csv_write.csv";
+
+    Container c;
+    container_init(&c);
+
+    Publication p1 = {0};
+    pub_set_title(&p1, "Title1");
+    pub_set_author_surname(&p1, "Smith");
+    pub_set_author_initials(&p1, "J.D.");
+    pub_set_journal(&p1, "Nature");
+    pub_set_year(&p1, 2020);
+    pub_set_volume(&p1, 5);
+    pub_set_in_rinc(&p1, 1);
+    pub_set_pages(&p1, 100);
+    pub_set_citations(&p1, 50);
+
+    Publication p2 = {0};
+    pub_set_title(&p2, "Title2");
+    pub_set_author_surname(&p2, "Johnson");
+    pub_set_author_initials(&p2, "A.B.");
+    pub_set_journal(&p2, "Science");
+    pub_set_year(&p2, 2021);
+    pub_set_volume(&p2, 6);
+    pub_set_in_rinc(&p2, 0);
+    pub_set_pages(&p2, 150);
+    pub_set_citations(&p2, 75);
+
+    c.stack.push(&c, &p1);
+    c.stack.push(&c, &p2);
+
+    FILE *out = fopen(filename, "w");
+    write_csv(out, &c);
+    fclose(out);
+
+    char *content = read_file(filename);
+    ASSERT(content != NULL);
+
+    ASSERT(strstr(content, "Title1") != NULL);
+    ASSERT(strstr(content, "Smith") != NULL);
+    ASSERT(strstr(content, "J.D.") != NULL);
+    ASSERT(strstr(content, "Nature") != NULL);
+    ASSERT(strstr(content, "2020") != NULL);
+    ASSERT(strstr(content, "YES") != NULL);
+    ASSERT(strstr(content, "50") != NULL);
+
+    ASSERT(strstr(content, "Title2") != NULL);
+    ASSERT(strstr(content, "Johnson") != NULL);
+    ASSERT(strstr(content, "NO") != NULL);
+    ASSERT(strstr(content, "75") != NULL);
+
+    free(content);
+    c.methods.clear(&c);
+    remove(filename);
+TEST_END
+
+TEST_BEGIN(write_csv_empty_container)
+    const char *filename = "test_csv_write_empty.csv";
+
+    Container c;
+    container_init(&c);
+
+    FILE *out = fopen(filename, "w");
+    write_csv(out, &c);
+    fclose(out);
+
+    char *content = read_file(filename);
+    ASSERT(content != NULL);
+
+    ASSERT_EQ(strlen(content), 0);
+
+    free(content);
+    c.methods.clear(&c);
+    remove(filename);
+TEST_END
+
+TEST_BEGIN(write_csv_format)
+    const char *filename = "test_csv_format.csv";
+
+    Container c;
+    container_init(&c);
+
+    Publication p = {0};
+    pub_set_title(&p, "Test");
+    pub_set_author_surname(&p, "Author");
+    pub_set_author_initials(&p, "A.A.");
+    pub_set_journal(&p, "Journal");
+    pub_set_year(&p, 2023);
+    pub_set_volume(&p, 7);
+    pub_set_in_rinc(&p, 1);
+    pub_set_pages(&p, 42);
+    pub_set_citations(&p, 99);
+
+    c.stack.push(&c, &p);
+
+    FILE *out = fopen(filename, "w");
+    write_csv(out, &c);
+    fclose(out);
+
+    char *content = read_file(filename);
+    ASSERT(content != NULL);
+
+    ASSERT(strstr(content, "Test,Author,A.A.,Journal,2023,7,YES,42,99") != NULL);
+
+    free(content);
+    c.methods.clear(&c);
+    remove(filename);
+TEST_END
+
+
 
 int main(void)
 {
@@ -213,6 +323,9 @@ int main(void)
     RUN_TEST(read_csv_empty_lines);
     RUN_TEST(read_csv_rinc_yes_variants);
     RUN_TEST(read_csv_rinc_no_variants);
+    RUN_TEST(write_csv_basic);
+    RUN_TEST(write_csv_empty_container);
+    RUN_TEST(write_csv_format);
     
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
