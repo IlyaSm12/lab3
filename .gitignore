@@ -1,5 +1,6 @@
 *.o
 *.a
+*.dll
 *.obj
 *.exe
 *.out

@@ -4,7 +4,7 @@ TARGET=a.out
 
 LIB_SRC=command-line_arguments.c container.c print_table.c csv.c sortings.c generation.c struct_publication.c comparators.c sort_data.c
 LIB_OBJ=$(LIB_SRC:%.c=%.o)
-LIB=libproject.a
+LIB=libproject.dll
 
 MAIN_SRC=main.c
 
@@ -33,7 +33,7 @@ endif
 all: lib $(TARGET)
 
 lib: $(LIB_OBJS)
-	ar rcs $(LIB) $(LIB_OBJS)
+	$(CC) -shared -o libproject.dll $(LIB_OBJS) -Wl,--out-implib,libproject.dll.a -Wl,--export-all-symbols
 
 $(TARGET): $(OBJDIR)/main.o $(LIB)
 	$(CC) $< -L. -lproject -o $@
