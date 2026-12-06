@@ -84,5 +84,8 @@ int main()
     RUN_TEST(copy_function);
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
-    return tests_failed > 0 ? 1 : 0;
+    if (tests_failed > 0) {
+        return 1;
+    }
+    return 0;
 }
