@@ -148,6 +148,60 @@ TEST_BEGIN(read_csv_empty_lines)
     remove(filename);
 TEST_END
 
+TEST_BEGIN(read_csv_rinc_yes_variants)
+    const char *filename = "test_csv_rinc_yes.csv";
+    const char *csv =
+        "T1,A1,I1,J1,2020,1,YES,10,100\n"
+        "T3,A3,I3,J3,2022,3,1,30,300\n";
+
+    write_file(filename, csv);
+
+    Container c;
+    container_init(&c);
+
+    FILE *in = fopen(filename, "r");
+    read_csv(in, &c);
+    fclose(in);
+
+    ASSERT_EQ(c.methods.get_size(&c), 2);
+
+    Publication p1 = c.methods.get(&c, 0);
+    Publication p2 = c.methods.get(&c, 1);
+
+    ASSERT_EQ(pub_get_in_rinc(&p1), 1);
+    ASSERT_EQ(pub_get_in_rinc(&p2), 1);
+
+    c.methods.clear(&c);
+    remove(filename);
+TEST_END
+
+TEST_BEGIN(read_csv_rinc_no_variants)
+    const char *filename = "test_csv_rinc_no.csv";
+    const char *csv =
+        "T1,A1,I1,J1,2020,1,NO,10,100\n"
+        "T3,A3,I3,J3,2022,3,0,30,300\n";
+
+    write_file(filename, csv);
+
+    Container c;
+    container_init(&c);
+
+    FILE *in = fopen(filename, "r");
+    read_csv(in, &c);
+    fclose(in);
+
+    ASSERT_EQ(c.methods.get_size(&c), 2);
+
+    Publication p1 = c.methods.get(&c, 0);
+    Publication p2 = c.methods.get(&c, 1);
+
+    ASSERT_EQ(pub_get_in_rinc(&p1), 0);
+    ASSERT_EQ(pub_get_in_rinc(&p2), 0);
+
+    c.methods.clear(&c);
+    remove(filename);
+TEST_END
+
 
 int main(void)
 {
@@ -157,6 +211,8 @@ int main(void)
     RUN_TEST(read_csv_multiple_records);
     RUN_TEST(read_csv_empty_file);
     RUN_TEST(read_csv_empty_lines);
+    RUN_TEST(read_csv_rinc_yes_variants);
+    RUN_TEST(read_csv_rinc_no_variants);
     
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
