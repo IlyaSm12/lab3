@@ -59,6 +59,9 @@ TEST_BEGIN(print_table_single_record)
     ASSERT(strstr(result, "J.D.") != NULL);
     ASSERT(strstr(result, "Nature") != NULL);
     ASSERT(strstr(result, "2020") != NULL);
+    ASSERT(strstr(result, "5") != NULL);
+    ASSERT(strstr(result, "YES") != NULL);
+    ASSERT(strstr(result, "100") != NULL);
     ASSERT(strstr(result, "50") != NULL);
 
     free(result);
@@ -179,6 +182,40 @@ TEST_BEGIN(print_table_rinc_yes_no)
     remove(output_file);
 TEST_END
 
+TEST_BEGIN(print_table_separator_count)
+    const char *input_file = "test_pt_sep.csv";
+    const char *output_file = "test_pt_sep.txt";
+    const char *csv =
+        "Pub1,A1,I1,J1,2020,1,YES,10,100\n"
+        "Pub2,A2,I2,J2,2021,2,NO,20,200\n";
+
+    write_file(input_file, csv);
+
+    FILE *in = fopen(input_file, "r");
+    FILE *out = fopen(output_file, "w");
+    print_table(in, out);
+    fclose(in);
+    fclose(out);
+
+    char *result = read_file(output_file);
+    ASSERT(result != NULL);
+
+    int sep_count = 0;
+    for (const char *p = result; *p; p++) {
+        if (*p == '+') sep_count++;
+    }
+    ASSERT(sep_count > 0);
+
+    int pipe_count = 0;
+    for (const char *p = result; *p; p++) {
+        if (*p == '|') pipe_count++;
+    }
+    ASSERT(pipe_count > 0);
+
+    free(result);
+    remove(input_file);
+    remove(output_file);
+TEST_END
 
 int main()
 {
@@ -189,6 +226,7 @@ int main()
     RUN_TEST(print_table_empty_input);
     RUN_TEST(print_table_has_headers);
     RUN_TEST(print_table_rinc_yes_no);
+    RUN_TEST(print_table_separator_count);
     
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
