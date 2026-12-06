@@ -2,19 +2,23 @@ CC=gcc
 CFLAGS=-O2 -Iinclude
 TARGET=a.out
 
-SRC=main.c command-line_arguments.c container.c print_table.c csv.c sortings.c generation.c struct_publication.c comparators.c sort_data.c
+
+LIB_SRC=command-line_arguments.c container.c print_table.c csv.c sortings.c generation.c struct_publication.c comparators.c sort_data.c
+LIB_OBJ=$(LIB_SRC:%.c=%.o)
+LIB=libproject.a
+
+
+MAIN_SRC=main.c
+
+
+TEST_CONTAINER_SRC=testing_container.c
+TEST_CONTAINER_BIN=test_container_runner
 
 SRCDIR=src
 TESTDIR=tests
 OBJDIR=build
 
-OBJ=$(SRC:%.c=%.o)
-OBJS=$(OBJ:%=$(OBJDIR)/%)
-
-
-TEST_CONTAINER_SRC=testing_container.c container.c
-TEST_CONTAINER_OBJ=$(TEST_CONTAINER_SRC:%.c=%.o)
-TEST_CONTAINER_OBJS=$(TEST_CONTAINER_OBJ:%=$(OBJDIR)/%)
+LIB_OBJS=$(LIB_OBJ:%=$(OBJDIR)/%)
 
 vpath %.c $(SRCDIR) $(TESTDIR)
 
@@ -23,10 +27,16 @@ ifeq ($(OS), Windows_NT)
 	RMCMD=del /f
 endif
 
-all: $(TARGET)
+all: lib $(TARGET)
 
-$(TARGET): $(OBJS)
-	$(CC) $^ -o $@
+
+lib: $(LIB_OBJS)
+	ar rcs $(LIB) $(LIB_OBJS)
+
+
+$(TARGET): $(OBJDIR)/main.o $(LIB)
+	$(CC) $< -L. -lproject -o $@
+
 
 $(OBJDIR)/%.o: %.c | $(OBJDIR)
 	$(CC) -c $(CFLAGS) $< -o $@
@@ -34,26 +44,27 @@ $(OBJDIR)/%.o: %.c | $(OBJDIR)
 $(OBJDIR):
 	mkdir $(OBJDIR)
 
-test_container: $(TEST_CONTAINER_OBJS)
-	$(CC) $^ -o test_container_runner
-	./test_container_runner
+
+test_container: $(OBJDIR)/testing_container.o $(LIB)
+	$(CC) $< -L. -lproject -o $(TEST_CONTAINER_BIN)
+	./$(TEST_CONTAINER_BIN)
 
 test: test_container
 
-clean:
-	$(RMCMD) $(TARGET) test_container_runner
 
-# cleanobj: clean
-# 	$(RMCMD) $(OBJS)
+clean:
+	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(LIB)
+
+
 cleanobj: clean
 ifeq ($(OS), Windows_NT)
 	del /f /q $(OBJDIR)\*.o 2>nul
 	rmdir /s /q $(OBJDIR) 2>nul
 else
-	rm -f $(OBJS) $(TEST_CONTAINER_OBJS)
+	rm -f $(LIB_OBJS) $(OBJDIR)/main.o $(OBJDIR)/testing_container.o
 	rm -rf $(OBJDIR)
 endif
 
 cleanall: clean cleanobj
 
-.PHONY: all clean test test_container
+.PHONY: all clean test test_container lib
