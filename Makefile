@@ -8,14 +8,10 @@ LIB=libproject.dll
 
 MAIN_SRC=main.c
 
-TEST_CONTAINER_SRC=testing_container.c
 TEST_CONTAINER_BIN=test_container_runner
-
-TEST_STRUCT_PUBLICATION_SRC=testing_struct_publication.c
 TEST_STRUCT_PUBLICATION_BIN=test_struct_publication_runner
-
-TEST_COMMAND_LINE_ARGS_SRC=testing-command_line_arguments.c
 TEST_COMMAND_LINE_ARGS_BIN=test_command-line_arguments_runner
+TEST_CSV_BIN=test_csv_runner
 
 SRCDIR=src
 TESTDIR=tests
@@ -56,10 +52,14 @@ test_command-line_arguments: $(OBJDIR)/testing_command-line_arguments.o $(LIB)
 	$(CC) $< -L. -lproject -o $(TEST_COMMAND_LINE_ARGS_BIN)
 	./$(TEST_COMMAND_LINE_ARGS_BIN)
 
-test: test_container test_struct_publication test_command-line_arguments
+test_csv: $(OBJDIR)/testing_csv.o $(LIB)
+	$(CC) $< -L. -lproject -o $(TEST_CSV_BIN)
+	./$(TEST_CSV_BIN)
+
+test: test_container test_struct_publication test_command-line_arguments test_csv
 
 clean:
-	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(TEST_STRUCT_PUBLICATION_BIN) $(TEST_COMMAND_LINE_ARGS_BIN) $(LIB)
+	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(TEST_STRUCT_PUBLICATION_BIN) $(TEST_COMMAND_LINE_ARGS_BIN) $(TEST_CSV_BIN) $(LIB)
 
 cleanobj: clean
 ifeq ($(OS), Windows_NT)
