@@ -105,6 +105,49 @@ TEST_BEGIN(read_csv_multiple_records)
     remove(filename);
 TEST_END
 
+TEST_BEGIN(read_csv_empty_file)
+    const char *filename = "test_csv_empty.csv";
+
+    write_file(filename, "");
+
+    Container c;
+    container_init(&c);
+
+    FILE *in = fopen(filename, "r");
+    read_csv(in, &c);
+    fclose(in);
+
+    ASSERT_EQ(c.methods.get_size(&c), 0);
+    ASSERT(c.stack.is_empty(&c));
+
+    c.methods.clear(&c);
+    remove(filename);
+TEST_END
+
+TEST_BEGIN(read_csv_empty_lines)
+    const char *filename = "test_csv_empty_lines.csv";
+    const char *csv =
+        "Title1,A1,I1,J1,2020,1,YES,10,100\n"
+        "\n"
+        "\n"
+        "Title2,A2,I2,J2,2021,2,NO,20,200\n"
+        "\n";
+
+    write_file(filename, csv);
+
+    Container c;
+    container_init(&c);
+
+    FILE *in = fopen(filename, "r");
+    read_csv(in, &c);
+    fclose(in);
+
+    ASSERT_EQ(c.methods.get_size(&c), 2);
+
+    c.methods.clear(&c);
+    remove(filename);
+TEST_END
+
 
 int main(void)
 {
@@ -112,6 +155,8 @@ int main(void)
 
     RUN_TEST(read_csv_single_record);
     RUN_TEST(read_csv_multiple_records);
+    RUN_TEST(read_csv_empty_file);
+    RUN_TEST(read_csv_empty_lines);
     
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
