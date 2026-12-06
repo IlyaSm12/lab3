@@ -122,6 +122,63 @@ TEST_BEGIN(print_table_empty_input)
     remove(output_file);
 TEST_END
 
+TEST_BEGIN(print_table_has_headers)
+    const char *input_file = "test_pt_headers.csv";
+    const char *output_file = "test_pt_headers.txt";
+    const char *csv = "TestTitle,Author,I.I.,Journal,2020,1,YES,10,5\n";
+
+    write_file(input_file, csv);
+
+    FILE *in = fopen(input_file, "r");
+    FILE *out = fopen(output_file, "w");
+    print_table(in, out);
+    fclose(in);
+    fclose(out);
+
+    char *result = read_file(output_file);
+    ASSERT(result != NULL);
+
+    ASSERT(strstr(result, "Название публикации") != NULL);
+    ASSERT(strstr(result, "Фамилия первого автора") != NULL);
+    ASSERT(strstr(result, "Инициалы первого автора") != NULL);
+    ASSERT(strstr(result, "Название журнала") != NULL);
+    ASSERT(strstr(result, "Год публикации") != NULL);
+    ASSERT(strstr(result, "Том журнала") != NULL);
+    ASSERT(strstr(result, "Входит в РИНЦ") != NULL);
+    ASSERT(strstr(result, "Количество страниц") != NULL);
+    ASSERT(strstr(result, "Цитирований") != NULL);
+
+    free(result);
+    remove(input_file);
+    remove(output_file);
+TEST_END
+
+TEST_BEGIN(print_table_rinc_yes_no)
+    const char *input_file = "test_pt_rinc.csv";
+    const char *output_file = "test_pt_rinc.txt";
+    const char *csv =
+        "Pub1,A,A.,J1,2020,1,YES,10,5\n"
+        "Pub2,B,B.,J2,2021,2,NO,20,10\n";
+
+    write_file(input_file, csv);
+
+    FILE *in = fopen(input_file, "r");
+    FILE *out = fopen(output_file, "w");
+    print_table(in, out);
+    fclose(in);
+    fclose(out);
+
+    char *result = read_file(output_file);
+    ASSERT(result != NULL);
+
+    ASSERT(strstr(result, "YES") != NULL);
+    ASSERT(strstr(result, "NO") != NULL);
+
+    free(result);
+    remove(input_file);
+    remove(output_file);
+TEST_END
+
 
 int main()
 {
@@ -130,6 +187,8 @@ int main()
     RUN_TEST(print_table_single_record);
     RUN_TEST(print_table_multiple_records);
     RUN_TEST(print_table_empty_input);
+    RUN_TEST(print_table_has_headers);
+    RUN_TEST(print_table_rinc_yes_no);
     
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
