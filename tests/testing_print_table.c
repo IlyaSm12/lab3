@@ -38,13 +38,76 @@ static char *read_file(const char *filename)
     return buf;
 }
 
+TEST_BEGIN(print_table_single_record)
+    const char *input_file = "test_pt_single.csv";
+    const char *output_file = "test_pt_single.txt";
+    const char *csv = "MyTitle,Smith,J.D.,Nature,2020,5,YES,100,50\n";
+
+    write_file(input_file, csv);
+
+    FILE *in = fopen(input_file, "r");
+    FILE *out = fopen(output_file, "w");
+    print_table(in, out);
+    fclose(in);
+    fclose(out);
+
+    char *result = read_file(output_file);
+    ASSERT(result != NULL);
+
+    ASSERT(strstr(result, "MyTitle") != NULL);
+    ASSERT(strstr(result, "Smith") != NULL);
+    ASSERT(strstr(result, "J.D.") != NULL);
+    ASSERT(strstr(result, "Nature") != NULL);
+    ASSERT(strstr(result, "2020") != NULL);
+    ASSERT(strstr(result, "50") != NULL);
+
+    free(result);
+    remove(input_file);
+    remove(output_file);
+TEST_END
+
+TEST_BEGIN(print_table_multiple_records)
+    const char *input_file = "test_pt_multi.csv";
+    const char *output_file = "test_pt_multi.txt";
+    const char *csv =
+        "Title1,A1,I1,J1,2020,1,YES,10,100\n"
+        "Title2,A2,I2,J2,2021,2,NO,20,200\n"
+        "Title3,A3,I3,J3,2022,3,YES,30,300\n";
+
+    write_file(input_file, csv);
+
+    FILE *in = fopen(input_file, "r");
+    FILE *out = fopen(output_file, "w");
+    print_table(in, out);
+    fclose(in);
+    fclose(out);
+
+    char *result = read_file(output_file);
+    ASSERT(result != NULL);
+
+    ASSERT(strstr(result, "Title1") != NULL);
+    ASSERT(strstr(result, "Title2") != NULL);
+    ASSERT(strstr(result, "Title3") != NULL);
+    ASSERT(strstr(result, "A1") != NULL);
+    ASSERT(strstr(result, "A2") != NULL);
+    ASSERT(strstr(result, "A3") != NULL);
+    ASSERT(strstr(result, "100") != NULL);
+    ASSERT(strstr(result, "200") != NULL);
+    ASSERT(strstr(result, "300") != NULL);
+
+    free(result);
+    remove(input_file);
+    remove(output_file);
+TEST_END
 
 
-int main(void)
+
+int main()
 {
     printf("=== Print Table Tests ===\n\n");
 
-    
+    RUN_TEST(print_table_single_record);
+    RUN_TEST(print_table_multiple_records);
     
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);

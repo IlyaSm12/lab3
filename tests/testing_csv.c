@@ -336,7 +336,7 @@ TEST_BEGIN(read_csv_long_strings)
 TEST_END
 
 
-int main(void)
+int main()
 {
     printf("=== CSV Tests ===\n\n");
 

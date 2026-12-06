@@ -337,7 +337,7 @@ TEST_BEGIN(default_values)
     free(args.output_file);
 TEST_END
 
-int main(void)
+int main()
 {
     printf("=== Command Line Arguments Tests ===\n\n");
 
