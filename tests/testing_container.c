@@ -455,7 +455,7 @@ TEST_BEGIN(empty_container_operations)
 TEST_END
 
 
-int main(void)
+int main()
 {
     printf("=== Container Tests ===\n\n");
 

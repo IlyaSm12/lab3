@@ -14,6 +14,9 @@ MAIN_SRC=main.c
 TEST_CONTAINER_SRC=testing_container.c
 TEST_CONTAINER_BIN=test_container_runner
 
+TEST_STRUCT_PUBLICATION_SRC=testing_struct_publication.c
+TEST_STRUCT_PUBLICATION_BIN=test_struct_publication_runner
+
 SRCDIR=src
 TESTDIR=tests
 OBJDIR=build
@@ -49,7 +52,11 @@ test_container: $(OBJDIR)/testing_container.o $(LIB)
 	$(CC) $< -L. -lproject -o $(TEST_CONTAINER_BIN)
 	./$(TEST_CONTAINER_BIN)
 
-test: test_container
+test_struct_publication: $(OBJDIR)/testing_struct_publication.o $(LIB)
+	$(CC) $< -L. -lproject -o $(TEST_STRUCT_PUBLICATION_BIN)
+	./$(TEST_STRUCT_PUBLICATION_BIN)
+
+test: test_container test_struct_publication
 
 
 clean:
@@ -61,7 +68,7 @@ ifeq ($(OS), Windows_NT)
 	del /f /q $(OBJDIR)\*.o 2>nul
 	rmdir /s /q $(OBJDIR) 2>nul
 else
-	rm -f $(LIB_OBJS) $(OBJDIR)/main.o $(OBJDIR)/testing_container.o
+	rm -f $(LIB_OBJS) $(OBJDIR)/main.o $(OBJDIR)/testing_*.o
 	rm -rf $(OBJDIR)
 endif
 

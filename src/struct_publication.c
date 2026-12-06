@@ -35,11 +35,11 @@ void pub_set_journal(Publication *p, const char *journal) {
     p->journal[BUFF_SIZE - 1] = '\0';
 }
 
-void pub_set_year(Publication *p, int year)             { p->year = year; }
-void pub_set_volume(Publication *p, int volume)         { p->volume = volume; }
-void pub_set_in_rinc(Publication *p, int in_rinc)       { p->in_rinc = in_rinc; }
-void pub_set_pages(Publication *p, int pages)           { p->pages = pages; }
-void pub_set_citations(Publication *p, int citations)   { p->citations = citations; }
+void pub_set_year(Publication *p, int year) { p->year = year; }
+void pub_set_volume(Publication *p, int volume) { p->volume = volume; }
+void pub_set_in_rinc(Publication *p, int in_rinc) { p->in_rinc = in_rinc; }
+void pub_set_pages(Publication *p, int pages) { p->pages = pages; }
+void pub_set_citations(Publication *p, int citations) { p->citations = citations; }
 
 
 
