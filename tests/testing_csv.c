@@ -311,6 +311,29 @@ TEST_BEGIN(write_csv_format)
     remove(filename);
 TEST_END
 
+TEST_BEGIN(read_csv_long_strings)
+    const char *filename = "test_csv_long.csv";
+    const char *csv = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,ccccccccccccccccccccccc,ddddddddddddddddddddddddddddddddddddddd,2020,1,YES,10,100\n";
+
+    write_file(filename, csv);
+
+    Container c;
+    container_init(&c);
+
+    FILE *in = fopen(filename, "r");
+    read_csv(in, &c);
+    fclose(in);
+
+    ASSERT_EQ(c.methods.get_size(&c), 1);
+
+    Publication p = c.methods.get(&c, 0);
+    ASSERT(strlen(pub_get_title(&p)) > 0);
+    ASSERT(strlen(pub_get_title(&p)) < BUFF_SIZE);
+    ASSERT_EQ(pub_get_year(&p), 2020);
+
+    c.methods.clear(&c);
+    remove(filename);
+TEST_END
 
 
 int main(void)
@@ -326,6 +349,7 @@ int main(void)
     RUN_TEST(write_csv_basic);
     RUN_TEST(write_csv_empty_container);
     RUN_TEST(write_csv_format);
+    RUN_TEST(read_csv_long_strings);
     
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
