@@ -12,6 +12,7 @@ TEST_CONTAINER_BIN=test_container_runner
 TEST_STRUCT_PUBLICATION_BIN=test_struct_publication_runner
 TEST_COMMAND_LINE_ARGS_BIN=test_command-line_arguments_runner
 TEST_CSV_BIN=test_csv_runner
+TEST_PRINT_TABLE_BIN=test_print_table_runner
 
 SRCDIR=src
 TESTDIR=tests
@@ -40,6 +41,8 @@ $(OBJDIR)/%.o: %.c | $(OBJDIR)
 $(OBJDIR):
 	mkdir $(OBJDIR)
 
+
+
 test_container: $(OBJDIR)/testing_container.o $(LIB)
 	$(CC) $< -L. -lproject -o $(TEST_CONTAINER_BIN)
 	./$(TEST_CONTAINER_BIN)
@@ -56,10 +59,15 @@ test_csv: $(OBJDIR)/testing_csv.o $(LIB)
 	$(CC) $< -L. -lproject -o $(TEST_CSV_BIN)
 	./$(TEST_CSV_BIN)
 
-test: test_container test_struct_publication test_command-line_arguments test_csv
+test_print_table: $(OBJDIR)/testing_print_table.o $(LIB)
+	$(CC) $< -L. -lproject -o $(TEST_PRINT_TABLE_BIN)
+	./$(TEST_PRINT_TABLE_BIN)
+
+
+test: test_container test_struct_publication test_command-line_arguments test_csv test_print_table
 
 clean:
-	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(TEST_STRUCT_PUBLICATION_BIN) $(TEST_COMMAND_LINE_ARGS_BIN) $(TEST_CSV_BIN) $(LIB)
+	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(TEST_STRUCT_PUBLICATION_BIN) $(TEST_COMMAND_LINE_ARGS_BIN) $(TEST_CSV_BIN) $(TEST_PRINT_TABLE_BIN) $(LIB)
 
 cleanobj: clean
 ifeq ($(OS), Windows_NT)
@@ -72,4 +80,4 @@ endif
 
 cleanall: clean cleanobj
 
-.PHONY: all clean test test_container test_struct_publication test_command-line_arguments lib
+.PHONY: all clean test test_container test_struct_publication test_command-line_arguments test_csv test_print_table lib
