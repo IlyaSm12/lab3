@@ -100,6 +100,27 @@ TEST_BEGIN(print_table_multiple_records)
     remove(output_file);
 TEST_END
 
+TEST_BEGIN(print_table_empty_input)
+    const char *input_file = "test_pt_empty.csv";
+    const char *output_file = "test_pt_empty.txt";
+
+    write_file(input_file, "");
+
+    FILE *in = fopen(input_file, "r");
+    FILE *out = fopen(output_file, "w");
+    print_table(in, out);
+    fclose(in);
+    fclose(out);
+
+    char *result = read_file(output_file);
+    ASSERT(result != NULL);
+
+    ASSERT(strstr(result, "Данные отсутствуют.") != NULL);
+
+    free(result);
+    remove(input_file);
+    remove(output_file);
+TEST_END
 
 
 int main()
@@ -108,6 +129,7 @@ int main()
 
     RUN_TEST(print_table_single_record);
     RUN_TEST(print_table_multiple_records);
+    RUN_TEST(print_table_empty_input);
     
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
