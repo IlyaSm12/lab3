@@ -1,0 +1,125 @@
+#include "test.h"
+#include "sortings.h"
+#include "container.h"
+#include "comparators.h"
+#include "struct_publication.h"
+
+#include <string.h>
+
+static Publication make_pub(const char *title, const char *surname,
+                            const char *initials, const char *journal,
+                            int year, int volume, int in_rinc,
+                            int pages, int citations)
+{
+    Publication p = {0};
+    pub_set_title(&p, title);
+    pub_set_author_surname(&p, surname);
+    pub_set_author_initials(&p, initials);
+    pub_set_journal(&p, journal);
+    pub_set_year(&p, year);
+    pub_set_volume(&p, volume);
+    pub_set_in_rinc(&p, in_rinc);
+    pub_set_pages(&p, pages);
+    pub_set_citations(&p, citations);
+    return p;
+}
+
+static int is_sorted_asc(const Container *c)
+{
+    int size = c->methods.get_size(c);
+    if (size <= 1) return 1;
+
+    for (int i = 0; i < size - 1; i++) {
+        Publication a = c->methods.get(c, i);
+        Publication b = c->methods.get(c, i + 1);
+        if (cmp_asc(&a, &b) > 0) return 0;
+    }
+    return 1;
+}
+
+static int is_sorted_desc(const Container *c)
+{
+    int size = c->methods.get_size(c);
+    if (size <= 1) return 1;
+
+    for (int i = 0; i < size - 1; i++) {
+        Publication a = c->methods.get(c, i);
+        Publication b = c->methods.get(c, i + 1);
+        if (cmp_desc(&a, &b) > 0) return 0;
+    }
+    return 1;
+}
+
+TEST_BEGIN(cocktail_sort_empty)
+    Container c;
+    container_init(&c);
+
+    cocktail_sort(&c, cmp_asc, sizeof(Publication));
+
+    ASSERT_EQ(c.methods.get_size(&c), 0);
+    ASSERT(c.stack.is_empty(&c));
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(quick_sort_empty)
+    Container c;
+    container_init(&c);
+
+    quick_sort(&c, cmp_asc, sizeof(Publication));
+
+    ASSERT_EQ(c.methods.get_size(&c), 0);
+    ASSERT(c.stack.is_empty(&c));
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(cocktail_sort_single)
+    Container c;
+    container_init(&c);
+    Publication p = make_pub("Only", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 5);
+    c.stack.push(&c, &p);
+
+    cocktail_sort(&c, cmp_asc, sizeof(Publication));
+
+    ASSERT_EQ(c.methods.get_size(&c), 1);
+    Publication got = c.methods.get(&c, 0);
+    ASSERT_EQ(pub_get_year(&got), 2020);
+    ASSERT_STR_EQ(pub_get_title(&got), "Only");
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(quick_sort_single)
+    Container c;
+    container_init(&c);
+    Publication p = make_pub("Only", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 5);
+    c.stack.push(&c, &p);
+
+    quick_sort(&c, cmp_asc, sizeof(Publication));
+
+    ASSERT_EQ(c.methods.get_size(&c), 1);
+    Publication got = c.methods.get(&c, 0);
+    ASSERT_EQ(pub_get_year(&got), 2020);
+    ASSERT_STR_EQ(pub_get_title(&got), "Only");
+
+    c.methods.clear(&c);
+TEST_END
+
+
+int main()
+{
+    printf("=== Sortings Tests ===\n\n");
+
+    RUN_TEST(cocktail_sort_empty);
+    RUN_TEST(quick_sort_empty);
+    RUN_TEST(cocktail_sort_single);
+    RUN_TEST(quick_sort_single);
+
+    printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
+
+    if (tests_failed > 0) {
+        return 1;
+    }
+    return 0;
+}
