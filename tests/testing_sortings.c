@@ -452,6 +452,54 @@ TEST_BEGIN(quick_sort_reverse_sorted)
     c.methods.clear(&c);
 TEST_END
 
+TEST_BEGIN(cocktail_sort_by_citations)
+    Container c;
+    container_init(&c);
+    Publication p1 = make_pub("A", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 100);
+    Publication p2 = make_pub("B", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 10);
+    Publication p3 = make_pub("C", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 50);
+    c.stack.push(&c, &p1);
+    c.stack.push(&c, &p2);
+    c.stack.push(&c, &p3);
+
+    cocktail_sort(&c, cmp_asc, sizeof(Publication));
+
+    ASSERT(is_sorted_asc(&c));
+
+    Publication got0 = c.methods.get(&c, 0);
+    Publication got1 = c.methods.get(&c, 1);
+    Publication got2 = c.methods.get(&c, 2);
+    ASSERT_EQ(pub_get_citations(&got0), 10);
+    ASSERT_EQ(pub_get_citations(&got1), 50);
+    ASSERT_EQ(pub_get_citations(&got2), 100);
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(quick_sort_by_citations)
+    Container c;
+    container_init(&c);
+    Publication p1 = make_pub("A", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 100);
+    Publication p2 = make_pub("B", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 10);
+    Publication p3 = make_pub("C", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 50);
+    c.stack.push(&c, &p1);
+    c.stack.push(&c, &p2);
+    c.stack.push(&c, &p3);
+
+    quick_sort(&c, cmp_asc, sizeof(Publication));
+
+    ASSERT(is_sorted_asc(&c));
+
+    Publication got0 = c.methods.get(&c, 0);
+    Publication got1 = c.methods.get(&c, 1);
+    Publication got2 = c.methods.get(&c, 2);
+    ASSERT_EQ(pub_get_citations(&got0), 10);
+    ASSERT_EQ(pub_get_citations(&got1), 50);
+    ASSERT_EQ(pub_get_citations(&got2), 100);
+
+    c.methods.clear(&c);
+TEST_END
+
 
 int main()
 {
@@ -475,6 +523,8 @@ int main()
     RUN_TEST(quick_sort_already_sorted);
     RUN_TEST(cocktail_sort_reverse_sorted);
     RUN_TEST(quick_sort_reverse_sorted);
+    RUN_TEST(cocktail_sort_by_citations);
+    RUN_TEST(quick_sort_by_citations);
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
 
