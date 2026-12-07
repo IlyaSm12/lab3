@@ -16,6 +16,7 @@ TEST_PRINT_TABLE_BIN=test_print_table_runner
 TEST_GENERATION_BIN=test_generation_runner
 TEST_COMPARATORS_BIN=test_comparators_runner
 TEST_SORTINGS_BIN=test_sortings_runner
+TEST_SORT_DATA_BIN=test_sort_data_runner
 
 SRCDIR=src
 TESTDIR=tests
@@ -78,11 +79,17 @@ test_sortings: $(OBJDIR)/testing_sortings.o $(LIB)
 	$(CC) $< -L. -lproject -o $(TEST_SORTINGS_BIN)
 	./$(TEST_SORTINGS_BIN)
 
+test_sort_data: $(OBJDIR)/testing_sort_data.o $(LIB)
+	$(CC) $< -L. -lproject -o $(TEST_SORT_DATA_BIN)
+	./$(TEST_SORT_DATA_BIN)
 
-test: test_container test_struct_publication test_command-line_arguments test_csv test_print_table test_generation test_comparators test_sortings
+
+
+
+test: test_container test_struct_publication test_command-line_arguments test_csv test_print_table test_generation test_comparators test_sortings test_sort_data
 
 clean:
-	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(TEST_STRUCT_PUBLICATION_BIN) $(TEST_COMMAND_LINE_ARGS_BIN) $(TEST_CSV_BIN) $(TEST_PRINT_TABLE_BIN) $(TEST_GENERATION_BIN) $(TEST_COMPARATORS_BIN) $(TEST_SORTINGS_BIN) $(LIB)
+	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(TEST_STRUCT_PUBLICATION_BIN) $(TEST_COMMAND_LINE_ARGS_BIN) $(TEST_CSV_BIN) $(TEST_PRINT_TABLE_BIN) $(TEST_GENERATION_BIN) $(TEST_COMPARATORS_BIN) $(TEST_SORTINGS_BIN) $(TEST_SORT_DATA_BIN) $(LIB)
 
 cleanobj: clean
 ifeq ($(OS), Windows_NT)
@@ -95,4 +102,4 @@ endif
 
 cleanall: clean cleanobj
 
-.PHONY: all clean test test_container test_struct_publication test_command-line_arguments test_csv test_print_table test_generation test_comparators lib
+.PHONY: all clean test test_container test_struct_publication test_command-line_arguments test_csv test_print_table test_generation test_comparators test_sortings test_sort_data lib
