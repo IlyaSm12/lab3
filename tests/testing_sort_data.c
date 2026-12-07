@@ -16,7 +16,7 @@ static void write_file(const char *filename, const char *content)
 
 static char *read_file(const char *filename)
 {
-    FILE *f = fopen(filename, "rb");
+    FILE *f = fopen(filename, "r");
     if (!f) return NULL;
 
     fseek(f, 0, SEEK_END);
@@ -91,12 +91,35 @@ TEST_BEGIN(sort_data_desc)
     remove(out_file);
 TEST_END
 
+TEST_BEGIN(sort_data_single_record)
+    const char *in_file = "test_sd_single_in.csv";
+    const char *out_file = "test_sd_single_out.csv";
+    const char *input_csv = "OnlyRecord,Smith,I.I.,Nature,2020,1,YES,10,100\n";
+
+    write_file(in_file, input_csv);
+
+    FILE *in = fopen(in_file, "r");
+    FILE *out = fopen(out_file, "w");
+    sort_data(in, out, SORT_ASC);
+    fclose(in);
+    fclose(out);
+
+    char *result = read_file(out_file);
+    ASSERT(result != NULL);
+    ASSERT_STR_EQ(result, input_csv);
+
+    free(result);
+    remove(in_file);
+    remove(out_file);
+TEST_END
+
 int main()
 {
     printf("=== Sortings Tests ===\n\n");
 
     RUN_TEST(sort_data_asc);
     RUN_TEST(sort_data_desc);
+    RUN_TEST(sort_data_single_record);
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
 
