@@ -356,6 +356,102 @@ TEST_BEGIN(quick_sort_with_duplicates)
     c.methods.clear(&c);
 TEST_END
 
+TEST_BEGIN(cocktail_sort_already_sorted)
+    Container c;
+    container_init(&c);
+    Publication p1 = make_pub("A", "Ivanov", "A.A.", "Alpha", 2020, 1, 1, 10, 10);
+    Publication p2 = make_pub("B", "Petrov", "P.P.", "Beta", 2021, 2, 0, 20, 20);
+    Publication p3 = make_pub("C", "Smith", "I.I.", "Nature", 2022, 3, 1, 30, 30);
+    Publication p4 = make_pub("D", "Johnson", "J.J.", "Delta", 2023, 4, 0, 40, 40);
+    c.stack.push(&c, &p1);
+    c.stack.push(&c, &p2);
+    c.stack.push(&c, &p3);
+    c.stack.push(&c, &p4);
+
+    cocktail_sort(&c, cmp_asc, sizeof(Publication));
+
+    ASSERT(is_sorted_asc(&c));
+
+    Publication got0 = c.methods.get(&c, 0);
+    Publication got3 = c.methods.get(&c, 3);
+    ASSERT_EQ(pub_get_year(&got0), 2020);
+    ASSERT_EQ(pub_get_year(&got3), 2023);
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(quick_sort_already_sorted)
+    Container c;
+    container_init(&c);
+    Publication p1 = make_pub("A", "Ivanov", "A.A.", "Alpha", 2020, 1, 1, 10, 10);
+    Publication p2 = make_pub("B", "Petrov", "P.P.", "Beta", 2021, 2, 0, 20, 20);
+    Publication p3 = make_pub("C", "Smith", "I.I.", "Nature", 2022, 3, 1, 30, 30);
+    Publication p4 = make_pub("D", "Johnson", "J.J.", "Delta", 2023, 4, 0, 40, 40);
+    c.stack.push(&c, &p1);
+    c.stack.push(&c, &p2);
+    c.stack.push(&c, &p3);
+    c.stack.push(&c, &p4);
+
+    quick_sort(&c, cmp_asc, sizeof(Publication));
+
+    ASSERT(is_sorted_asc(&c));
+
+    Publication got0 = c.methods.get(&c, 0);
+    Publication got3 = c.methods.get(&c, 3);
+    ASSERT_EQ(pub_get_year(&got0), 2020);
+    ASSERT_EQ(pub_get_year(&got3), 2023);
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(cocktail_sort_reverse_sorted)
+    Container c;
+    container_init(&c);
+    Publication p1 = make_pub("D", "Johnson", "J.J.", "Delta", 2023, 4, 0, 40, 40);
+    Publication p2 = make_pub("C", "Smith", "I.I.", "Nature", 2022, 3, 1, 30, 30);
+    Publication p3 = make_pub("B", "Petrov", "P.P.", "Beta", 2021, 2, 0, 20, 20);
+    Publication p4 = make_pub("A", "Ivanov", "A.A.", "Alpha", 2020, 1, 1, 10, 10);
+    c.stack.push(&c, &p1);
+    c.stack.push(&c, &p2);
+    c.stack.push(&c, &p3);
+    c.stack.push(&c, &p4);
+
+    cocktail_sort(&c, cmp_asc, sizeof(Publication));
+
+    ASSERT(is_sorted_asc(&c));
+
+    Publication got0 = c.methods.get(&c, 0);
+    Publication got3 = c.methods.get(&c, 3);
+    ASSERT_EQ(pub_get_year(&got0), 2020);
+    ASSERT_EQ(pub_get_year(&got3), 2023);
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(quick_sort_reverse_sorted)
+    Container c;
+    container_init(&c);
+    Publication p1 = make_pub("D", "Johnson", "J.J.", "Delta", 2023, 4, 0, 40, 40);
+    Publication p2 = make_pub("C", "Smith", "I.I.", "Nature", 2022, 3, 1, 30, 30);
+    Publication p3 = make_pub("B", "Petrov", "P.P.", "Beta", 2021, 2, 0, 20, 20);
+    Publication p4 = make_pub("A", "Ivanov", "A.A.", "Alpha", 2020, 1, 1, 10, 10);
+    c.stack.push(&c, &p1);
+    c.stack.push(&c, &p2);
+    c.stack.push(&c, &p3);
+    c.stack.push(&c, &p4);
+
+    quick_sort(&c, cmp_asc, sizeof(Publication));
+
+    ASSERT(is_sorted_asc(&c));
+
+    Publication got0 = c.methods.get(&c, 0);
+    Publication got3 = c.methods.get(&c, 3);
+    ASSERT_EQ(pub_get_year(&got0), 2020);
+    ASSERT_EQ(pub_get_year(&got3), 2023);
+
+    c.methods.clear(&c);
+TEST_END
+
 
 int main()
 {
@@ -375,6 +471,10 @@ int main()
     RUN_TEST(quick_sort_multiple_desc);
     RUN_TEST(cocktail_sort_with_duplicates);
     RUN_TEST(quick_sort_with_duplicates);
+    RUN_TEST(cocktail_sort_already_sorted);
+    RUN_TEST(quick_sort_already_sorted);
+    RUN_TEST(cocktail_sort_reverse_sorted);
+    RUN_TEST(quick_sort_reverse_sorted);
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
 
