@@ -53,6 +53,144 @@ TEST_BEGIN(cmp_asc_desc_opposite)
     ASSERT_EQ(asc_ba, -desc_ba);
 TEST_END
 
+TEST_BEGIN(cmp_by_year)
+    Publication a = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("T", "S", "I.I.", "J", 2021, 1, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+    ASSERT_EQ(cmp_desc(&a, &b), 1);
+    ASSERT_EQ(cmp_desc(&b, &a), -1);
+TEST_END
+
+TEST_BEGIN(cmp_by_citations)
+    Publication a = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 1, 10, 10);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_by_author_surname)
+    Publication a = make_full_pub("T", "Ivanov", "I.I.", "J", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("T", "Petrov", "I.I.", "J", 2020, 1, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_by_title)
+    Publication a = make_full_pub("Alpha", "S", "I.I.", "J", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("Beta", "S", "I.I.", "J", 2020, 1, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_by_author_initials)
+    Publication a = make_full_pub("T", "S", "A.A.", "J", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("T", "S", "B.B.", "J", 2020, 1, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_by_journal)
+    Publication a = make_full_pub("T", "S", "I.I.", "Alpha", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("T", "S", "I.I.", "Beta", 2020, 1, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_by_volume)
+    Publication a = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("T", "S", "I.I.", "J", 2020, 5, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_by_pages)
+    Publication a = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 1, 20, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_by_in_rinc)
+    Publication a = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 0, 10, 5);
+    Publication b = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_priority_year_over_citations)
+    Publication a = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 1, 10, 100);
+    Publication b = make_full_pub("T", "S", "I.I.", "J", 2021, 1, 1, 10, 1);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_desc(&a, &b), 1);
+TEST_END
+
+TEST_BEGIN(cmp_priority_citations_over_surname)
+    Publication a = make_full_pub("T", "Zzz", "I.I.", "J", 2020, 1, 1, 10, 100);
+    Publication b = make_full_pub("T", "Aaa", "I.I.", "J", 2020, 1, 1, 10, 1);
+
+    ASSERT_EQ(cmp_asc(&a, &b), 1);
+    ASSERT_EQ(cmp_asc(&b, &a), -1);
+TEST_END
+
+TEST_BEGIN(cmp_priority_surname_over_title)
+    Publication a = make_full_pub("Zzz", "Aaa", "I.I.", "J", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("Aaa", "Zzz", "I.I.", "J", 2020, 1, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_priority_title_over_initials)
+    Publication a = make_full_pub("Aaa", "S", "Z.Z.", "J", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("Zzz", "S", "A.A.", "J", 2020, 1, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_priority_initials_over_journal)
+    Publication a = make_full_pub("T", "S", "A.A.", "Zzz", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("T", "S", "Z.Z.", "Aaa", 2020, 1, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_priority_journal_over_volume)
+    Publication a = make_full_pub("T", "S", "I.I.", "Aaa", 2020, 99, 1, 10, 5);
+    Publication b = make_full_pub("T", "S", "I.I.", "Zzz", 2020, 1, 1, 10, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_priority_volume_over_pages)
+    Publication a = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 1, 999, 5);
+    Publication b = make_full_pub("T", "S", "I.I.", "J", 2020, 99, 1, 1, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
+TEST_BEGIN(cmp_priority_pages_over_in_rinc)
+    Publication a = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 1, 10, 5);
+    Publication b = make_full_pub("T", "S", "I.I.", "J", 2020, 1, 0, 99, 5);
+
+    ASSERT_EQ(cmp_asc(&a, &b), -1);
+    ASSERT_EQ(cmp_asc(&b, &a), 1);
+TEST_END
+
 int main()
 {
     printf("=== Comparators Tests ===\n\n");
@@ -60,6 +198,23 @@ int main()
     RUN_TEST(cmp_asc_equal);
     RUN_TEST(cmp_desc_equal);
     RUN_TEST(cmp_asc_desc_opposite);
+    RUN_TEST(cmp_by_year);
+    RUN_TEST(cmp_by_citations);
+    RUN_TEST(cmp_by_author_surname);
+    RUN_TEST(cmp_by_title);
+    RUN_TEST(cmp_by_author_initials);
+    RUN_TEST(cmp_by_journal);
+    RUN_TEST(cmp_by_volume);
+    RUN_TEST(cmp_by_pages);
+    RUN_TEST(cmp_by_in_rinc);
+    RUN_TEST(cmp_priority_year_over_citations);
+    RUN_TEST(cmp_priority_citations_over_surname);
+    RUN_TEST(cmp_priority_surname_over_title);
+    RUN_TEST(cmp_priority_title_over_initials);
+    RUN_TEST(cmp_priority_initials_over_journal);
+    RUN_TEST(cmp_priority_journal_over_volume);
+    RUN_TEST(cmp_priority_volume_over_pages);
+    RUN_TEST(cmp_priority_pages_over_in_rinc);
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
 
