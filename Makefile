@@ -13,6 +13,7 @@ TEST_STRUCT_PUBLICATION_BIN=test_struct_publication_runner
 TEST_COMMAND_LINE_ARGS_BIN=test_command-line_arguments_runner
 TEST_CSV_BIN=test_csv_runner
 TEST_PRINT_TABLE_BIN=test_print_table_runner
+TEST_GENERATION_BIN=test_generation_runner
 
 SRCDIR=src
 TESTDIR=tests
@@ -62,12 +63,16 @@ test_csv: $(OBJDIR)/testing_csv.o $(LIB)
 test_print_table: $(OBJDIR)/testing_print_table.o $(LIB)
 	$(CC) $< -L. -lproject -o $(TEST_PRINT_TABLE_BIN)
 	./$(TEST_PRINT_TABLE_BIN)
+	
+test_generation: $(OBJDIR)/testing_generation.o $(LIB)
+	$(CC) $< -L. -lproject -o $(TEST_GENERATION_BIN)
+	./$(TEST_GENERATION_BIN)
 
 
-test: test_container test_struct_publication test_command-line_arguments test_csv test_print_table
+test: test_container test_struct_publication test_command-line_arguments test_csv test_print_table test_generation
 
 clean:
-	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(TEST_STRUCT_PUBLICATION_BIN) $(TEST_COMMAND_LINE_ARGS_BIN) $(TEST_CSV_BIN) $(TEST_PRINT_TABLE_BIN) $(LIB)
+	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(TEST_STRUCT_PUBLICATION_BIN) $(TEST_COMMAND_LINE_ARGS_BIN) $(TEST_CSV_BIN) $(TEST_PRINT_TABLE_BIN) $(TEST_GENERATION_BIN) $(LIB)
 
 cleanobj: clean
 ifeq ($(OS), Windows_NT)
