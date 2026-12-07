@@ -1,5 +1,7 @@
 #pragma once
 
+#include "container.h"
+
 #include <stdio.h>
 
 #define TITLES_COUNT 30
@@ -15,3 +17,4 @@
 
 
 void generate_data(FILE *out, int count);
+void generate_data_to_container(Container *c, int count);

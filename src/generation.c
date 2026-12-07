@@ -130,3 +130,17 @@ void generate_data(FILE *out, int count)
 
     c.methods.clear(&c);
 }
+
+void generate_data_to_container(Container *c, int count)   // для benchmark
+{
+    static int initialized = 0;
+    if (!initialized) {
+        srand((unsigned)time(NULL));
+        initialized = 1;
+    }
+
+    for (int i = 0; i < count; i++) {
+        Publication p = generate_random_publication();
+        c->stack.push(c, &p);
+    }
+}
