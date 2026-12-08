@@ -164,3 +164,46 @@ void vlist_swap(VList *vl, int index1, int index2)
     vlist_set(vl, index1, &pub2);
     vlist_set(vl, index2, &pub1);
 }
+
+void vlist_insert(VList *vl, int index, const Publication *pub)
+{
+    if (index < 0 || index > vl->total_size) return;
+    
+    Publication *temp = malloc(vl->total_size * sizeof(Publication));
+    for (int i = 0; i < vl->total_size; i++) {
+        vlist_get(vl, i, &temp[i]);
+    }
+    
+    for (int i = vl->total_size; i > index; i--) {
+        temp[i] = temp[i - 1];
+    }
+    temp[index] = *pub;
+    
+    vlist_clear(vl);
+    for (int i = 0; i <= vl->total_size; i++) {
+        vlist_push(vl, &temp[i]);
+    }
+    
+    free(temp);
+}
+
+void vlist_erase(VList *vl, int index)
+{
+    if (index < 0 || index >= vl->total_size) return;
+    
+    Publication *temp = malloc(vl->total_size * sizeof(Publication));
+    for (int i = 0; i < vl->total_size; i++) {
+        vlist_get(vl, i, &temp[i]);
+    }
+    
+    for (int i = index; i < vl->total_size - 1; i++) {
+        temp[i] = temp[i + 1];
+    }
+    
+    vlist_clear(vl);
+    for (int i = 0; i < vl->total_size - 1; i++) {
+        vlist_push(vl, &temp[i]);
+    }
+    
+    free(temp);
+}
