@@ -119,3 +119,48 @@ int vlist_is_empty(const VList *vl)
 {
     return vl->total_size == 0;
 }
+
+int vlist_get_size(const VList *vl)
+{
+    return vl->total_size;
+}
+
+void vlist_get(const VList *vl, int index, Publication *pub)
+{
+    if (index < 0 || index >= vl->total_size || !pub) return;
+    
+    VListBlock *block;
+    int offset;
+    vlist_find_index(vl, index, &block, &offset);
+    
+    if (block) {
+        *pub = block->data[offset];
+    }
+}
+
+void vlist_set(VList *vl, int index, const Publication *pub)
+{
+    if (index < 0 || index >= vl->total_size || !pub) return;
+    
+    VListBlock *block;
+    int offset;
+    vlist_find_index(vl, index, &block, &offset);
+    
+    if (block) {
+        block->data[offset] = *pub;
+    }
+}
+
+void vlist_swap(VList *vl, int index1, int index2)
+{
+    if (index1 < 0 || index1 >= vl->total_size) return;
+    if (index2 < 0 || index2 >= vl->total_size) return;
+    if (index1 == index2) return;
+    
+    Publication pub1, pub2;
+    vlist_get(vl, index1, &pub1);
+    vlist_get(vl, index2, &pub2);
+    
+    vlist_set(vl, index1, &pub2);
+    vlist_set(vl, index2, &pub1);
+}

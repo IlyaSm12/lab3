@@ -27,13 +27,13 @@ void vlist_pop(VList *vl, Publication *pub);
 void vlist_peek(const VList *vl, Publication *pub);
 int vlist_is_empty(const VList *vl);
 
-// int vlist_get_size(const VList *vl);
-// void vlist_get(const VList *vl, int index, Publication *pub);
-// void vlist_set(VList *vl, int index, const Publication *pub);
+int vlist_get_size(const VList *vl);
+void vlist_get(const VList *vl, int index, Publication *pub);
+void vlist_set(VList *vl, int index, const Publication *pub);
 
 // void vlist_insert(VList *vl, int index, const Publication *pub);
 // void vlist_erase(VList *vl, int index);
-// void vlist_swap(VList *vl, int index1, int index2);
+void vlist_swap(VList *vl, int index1, int index2);
 
 // void vlist_from_array(VList *vl, const Publication *array, int size);
 // Publication* vlist_to_array(const VList *vl, int *size);
