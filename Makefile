@@ -19,7 +19,8 @@ TEST_COMPARATORS_BIN=test_comparators_runner
 TEST_SORTINGS_BIN=test_sortings_runner
 TEST_SORT_DATA_BIN=test_sort_data_runner
 
-TEST_VLIST_BIN=test_container_Vlist_runner
+TEST_VLIST_BIN=test_container_VList_runner
+TEST_CYCLE_SORT_VLIST_BIN=test_cycle_sort_VList_runner
 
 
 BENCHMARK_SRC=benchmark\benchmark.c
@@ -103,17 +104,23 @@ test_sort_data: $(OBJDIR)/testing_sort_data.o $(LIB)
 	$(CC) $< -L. -lproject -o $(TEST_SORT_DATA_BIN)
 	./$(TEST_SORT_DATA_BIN)
 
-test_container_Vlist: $(OBJDIR)/testing_container_VList.o $(LIB)
+
+
+test_container_VList: $(OBJDIR)/testing_container_VList.o $(LIB)
 	$(CC) $< -L. -lproject -o $(TEST_VLIST_BIN)
 	./$(TEST_VLIST_BIN)
 
+test_cycle_sort_VList: $(OBJDIR)/testing_cycle_sort_VList.o $(LIB)
+	$(CC) $< -L. -lproject -o $(TEST_CYCLE_SORT_VLIST_BIN)
+	./$(TEST_CYCLE_SORT_VLIST_BIN)
 
 
 
-test: test_container test_struct_publication test_command-line_arguments test_csv test_print_table test_generation test_comparators test_sortings test_sort_data test_container_Vlist
+
+test: test_container test_struct_publication test_command-line_arguments test_csv test_print_table test_generation test_comparators test_sortings test_sort_data test_container_VList test_cycle_sort_VList
 
 clean:
-	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(TEST_STRUCT_PUBLICATION_BIN) $(TEST_COMMAND_LINE_ARGS_BIN) $(TEST_CSV_BIN) $(TEST_PRINT_TABLE_BIN) $(TEST_GENERATION_BIN) $(TEST_COMPARATORS_BIN) $(TEST_SORTINGS_BIN) $(TEST_SORT_DATA_BIN) $(TEST_VLIST_BIN) $(BENCHMARK_BIN) $(BENCHMARK_CSV) $(LIB)
+	$(RMCMD) $(TARGET) $(TEST_CONTAINER_BIN) $(TEST_STRUCT_PUBLICATION_BIN) $(TEST_COMMAND_LINE_ARGS_BIN) $(TEST_CSV_BIN) $(TEST_PRINT_TABLE_BIN) $(TEST_GENERATION_BIN) $(TEST_COMPARATORS_BIN) $(TEST_SORTINGS_BIN) $(TEST_SORT_DATA_BIN) $(TEST_VLIST_BIN) $(TEST_CYCLE_SORT_VLIST_BIN) $(BENCHMARK_BIN) $(BENCHMARK_CSV) $(LIB)
 
 cleanobj: clean
 ifeq ($(OS), Windows_NT)
@@ -126,4 +133,4 @@ endif
 
 cleanall: clean cleanobj
 
-.PHONY: all clean test test_container test_struct_publication test_command-line_arguments test_csv test_print_table test_generation test_comparators test_sortings test_sort_data test_container_Vlist benchmark lib
+.PHONY: all clean test test_container test_struct_publication test_command-line_arguments test_csv test_print_table test_generation test_comparators test_sortings test_sort_data test_container_VList test_cycle_sort_VList benchmark lib
