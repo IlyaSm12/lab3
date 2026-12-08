@@ -188,6 +188,15 @@ static void insert(Container *self, int index, const Publication *pub)
         current = current->next;
     }
 
+    Container t1;
+    container_init(&t1);
+    void *buf = malloc(sizeof(Publication));
+    while (!new_c.stack.is_empty(&new_c)) {
+        new_c.stack.pop(&new_c, buf);
+        t1.stack.push(&t1, buf);
+    }
+    free(buf);
+
     Node *old_head = self->head;
     while (old_head) {
         Node *next = old_head->next;
@@ -195,13 +204,13 @@ static void insert(Container *self, int index, const Publication *pub)
         old_head = next;
     }
 
-    self->head = new_c.head;
-    self->tail = new_c.tail;
-    self->size = new_c.size;
+    self->head = t1.head;
+    self->tail = t1.tail;
+    self->size = t1.size;
 
-    new_c.head = NULL;
-    new_c.tail = NULL;
-    new_c.size = 0;
+    t1.head = NULL;
+    t1.tail = NULL;
+    t1.size = 0;
 }
 
 static void erase(Container *self, int index)
@@ -221,6 +230,14 @@ static void erase(Container *self, int index)
         current = current->next;
         pos++;
     }
+    Container t1;
+    container_init(&t1);
+    void *buf = malloc(sizeof(Publication));
+    while (!new_c.stack.is_empty(&new_c)) {
+        new_c.stack.pop(&new_c, buf);
+        t1.stack.push(&t1, buf);
+    }
+    free(buf);
 
     Node *old_head = self->head;
     while (old_head) {
@@ -229,13 +246,13 @@ static void erase(Container *self, int index)
         old_head = next;
     }
 
-    self->head = new_c.head;
-    self->tail = new_c.tail;
-    self->size = new_c.size;
+    self->head = t1.head;
+    self->tail = t1.tail;
+    self->size = t1.size;
 
-    new_c.head = NULL;
-    new_c.tail = NULL;
-    new_c.size = 0;
+    t1.head = NULL;
+    t1.tail = NULL;
+    t1.size = 0;
 }
 
 static void swap(Container *self, int index1, int index2)
