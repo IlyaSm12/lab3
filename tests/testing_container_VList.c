@@ -224,7 +224,7 @@ TEST_END
 
 
 
-int main(void)
+int main()
 {
     printf("=== VList Tests ===\n\n");
 
