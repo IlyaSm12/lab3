@@ -54,3 +54,68 @@ static void vlist_find_index(const VList *vl, int index,
     *out_offset = 0;
 }
 
+
+
+
+
+
+
+
+
+void vlist_init(VList *vl)
+{
+    vl->head = vlist_create_block(VLIST_INITIAL_BLOCK_SIZE, NULL);
+    vl->total_size = 0;
+}
+
+void vlist_clear(VList *vl)
+{
+    VListBlock *current = vl->head;
+    while (current) {
+        VListBlock *prev = current->prev;
+        vlist_free_block(current);
+        current = prev;
+    }
+    vl->head = vlist_create_block(VLIST_INITIAL_BLOCK_SIZE, NULL);
+    vl->total_size = 0;
+}
+
+void vlist_push(VList *vl, const Publication *pub)
+{
+    if (vl->head->size >= vl->head->capacity) {
+        VListBlock *new_block = vlist_create_block(vl->head->capacity * 2, vl->head);
+        vl->head = new_block;
+    }
+    
+    vl->head->data[vl->head->size] = *pub;
+    vl->head->size++;
+    vl->total_size++;
+}
+
+void vlist_pop(VList *vl, Publication *pub)
+{
+    if (vl->total_size == 0) return;
+    
+    vl->head->size--;
+    if (pub) {
+        *pub = vl->head->data[vl->head->size];
+    }
+    vl->total_size--;
+    
+    if (vl->head->size == 0 && vl->head->prev) {
+        VListBlock *old = vl->head;
+        vl->head = vl->head->prev;
+        vlist_free_block(old);
+    }
+}
+
+void vlist_peek(const VList *vl, Publication *pub)
+{
+    if (vl->total_size == 0 || !pub) return;
+    *pub = vl->head->data[vl->head->size - 1];
+}
+
+int vlist_is_empty(const VList *vl)
+{
+    return vl->total_size == 0;
+}

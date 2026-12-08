@@ -19,13 +19,13 @@ typedef struct VList {
     int total_size;
 } VList;
 
-// void vlist_init(VList *vl);
-// void vlist_clear(VList *vl);
+void vlist_init(VList *vl);
+void vlist_clear(VList *vl);
 
-// void vlist_push(VList *vl, const Publication *pub);
-// void vlist_pop(VList *vl, Publication *pub);
-// void vlist_peek(const VList *vl, Publication *pub);
-// int vlist_is_empty(const VList *vl);
+void vlist_push(VList *vl, const Publication *pub);
+void vlist_pop(VList *vl, Publication *pub);
+void vlist_peek(const VList *vl, Publication *pub);
+int vlist_is_empty(const VList *vl);
 
 // int vlist_get_size(const VList *vl);
 // void vlist_get(const VList *vl, int index, Publication *pub);
