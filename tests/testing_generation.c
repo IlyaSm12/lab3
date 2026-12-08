@@ -302,6 +302,193 @@ TEST_BEGIN(generate_valid_csv_format)
 TEST_END
 
 
+
+
+
+
+
+
+TEST_BEGIN(generate_to_container_zero_count)
+    Container c;
+    container_init(&c);
+
+    generate_data_to_container(&c, 0);
+
+    ASSERT_EQ(c.methods.get_size(&c), 0);
+    ASSERT(c.stack.is_empty(&c));
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(generate_to_container_single_record)
+    Container c;
+    container_init(&c);
+
+    generate_data_to_container(&c, 1);
+
+    ASSERT_EQ(c.methods.get_size(&c), 1);
+
+    Publication p = c.methods.get(&c, 0);
+    ASSERT(strlen(pub_get_title(&p)) > 0);
+    ASSERT(strlen(pub_get_author_surname(&p)) > 0);
+    ASSERT(strlen(pub_get_author_initials(&p)) > 0);
+    ASSERT(strlen(pub_get_journal(&p)) > 0);
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(generate_to_container_multiple_records)
+    Container c;
+    container_init(&c);
+    const int N = 10;
+
+    generate_data_to_container(&c, N);
+
+    ASSERT_EQ(c.methods.get_size(&c), N);
+
+    for (int i = 0; i < N; i++) {
+        Publication p = c.methods.get(&c, i);
+        ASSERT(strlen(pub_get_title(&p)) > 0);
+        ASSERT(strlen(pub_get_author_surname(&p)) > 0);
+        ASSERT(strlen(pub_get_author_initials(&p)) > 0);
+        ASSERT(strlen(pub_get_journal(&p)) > 0);
+    }
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(generate_to_container_fields_not_empty)
+    Container c;
+    container_init(&c);
+    const int N = 20;
+
+    generate_data_to_container(&c, N);
+
+    ASSERT_EQ(c.methods.get_size(&c), N);
+
+    for (int i = 0; i < N; i++) {
+        Publication p = c.methods.get(&c, i);
+        ASSERT(strlen(pub_get_title(&p)) > 0);
+        ASSERT(strlen(pub_get_author_surname(&p)) > 0);
+        ASSERT(strlen(pub_get_author_initials(&p)) > 0);
+        ASSERT(strlen(pub_get_journal(&p)) > 0);
+    }
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(generate_to_container_year_in_range)
+    Container c;
+    container_init(&c);
+    const int N = 50;
+
+    generate_data_to_container(&c, N);
+
+    for (int i = 0; i < N; i++) {
+        Publication p = c.methods.get(&c, i);
+        int year = pub_get_year(&p);
+        ASSERT(year >= MIN_YEAR_GENERATE);
+        ASSERT(year <= MAX_YEAR_GENERATE);
+    }
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(generate_to_container_volume_in_range)
+    Container c;
+    container_init(&c);
+    const int N = 50;
+
+    generate_data_to_container(&c, N);
+
+    for (int i = 0; i < N; i++) {
+        Publication p = c.methods.get(&c, i);
+        int volume = pub_get_volume(&p);
+        ASSERT(volume >= 1);
+        ASSERT(volume <= MAX_VOLUME_GENERATE);
+    }
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(generate_to_container_pages_in_range)
+    Container c;
+    container_init(&c);
+    const int N = 50;
+
+    generate_data_to_container(&c, N);
+
+    for (int i = 0; i < N; i++) {
+        Publication p = c.methods.get(&c, i);
+        int pages = pub_get_pages(&p);
+        ASSERT(pages >= 1);
+        ASSERT(pages <= MAX_PAGES_GENERATE);
+    }
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(generate_to_container_citations_in_range)
+    Container c;
+    container_init(&c);
+    const int N = 50;
+
+    generate_data_to_container(&c, N);
+
+    for (int i = 0; i < N; i++) {
+        Publication p = c.methods.get(&c, i);
+        int citations = pub_get_citations(&p);
+        ASSERT(citations >= 0);
+        ASSERT(citations < MAX_CITATIONS_GENERATE);
+    }
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(generate_to_container_in_rinc_binary)
+    Container c;
+    container_init(&c);
+    const int N = 100;
+
+    generate_data_to_container(&c, N);
+
+    int has_yes = 0;
+    int has_no = 0;
+
+    for (int i = 0; i < N; i++) {
+        Publication p = c.methods.get(&c, i);
+        int rinc = pub_get_in_rinc(&p);
+        ASSERT(rinc == 0 || rinc == 1);
+        if (rinc) has_yes = 1;
+        else has_no = 1;
+    }
+
+    ASSERT(has_yes == 1);
+    ASSERT(has_no == 1);
+
+    c.methods.clear(&c);
+TEST_END
+
+TEST_BEGIN(generate_to_container_multiple_calls)
+    Container c1, c2, c3;
+    container_init(&c1);
+    container_init(&c2);
+    container_init(&c3);
+
+    generate_data_to_container(&c1, 10);
+    generate_data_to_container(&c2, 20);
+    generate_data_to_container(&c3, 30);
+
+    ASSERT_EQ(c1.methods.get_size(&c1), 10);
+    ASSERT_EQ(c2.methods.get_size(&c2), 20);
+    ASSERT_EQ(c3.methods.get_size(&c3), 30);
+
+    c1.methods.clear(&c1);
+    c2.methods.clear(&c2);
+    c3.methods.clear(&c3);
+TEST_END
+
+
 int main()
 {
     printf("=== Generation Tests ===\n\n");
@@ -316,6 +503,17 @@ int main()
     RUN_TEST(generate_citations_in_range);
     RUN_TEST(generate_in_rinc_binary);
     RUN_TEST(generate_valid_csv_format);
+
+    RUN_TEST(generate_to_container_zero_count);
+    RUN_TEST(generate_to_container_single_record);
+    RUN_TEST(generate_to_container_multiple_records);
+    RUN_TEST(generate_to_container_fields_not_empty);
+    RUN_TEST(generate_to_container_year_in_range);
+    RUN_TEST(generate_to_container_volume_in_range);
+    RUN_TEST(generate_to_container_pages_in_range);
+    RUN_TEST(generate_to_container_citations_in_range);
+    RUN_TEST(generate_to_container_in_rinc_binary);
+    RUN_TEST(generate_to_container_multiple_calls);
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
 
