@@ -147,6 +147,98 @@ TEST_BEGIN(cycle_sort_multiple_desc)
     vlist_clear(&vl);
 TEST_END
 
+TEST_BEGIN(cycle_sort_with_duplicates)
+    VList vl;
+    vlist_init(&vl);
+
+    Publication p1 = make_pub("A", "Ivanov", "A.A.", "Alpha", 2020, 1, 1, 10, 10);
+    Publication p2 = make_pub("A", "Ivanov", "A.A.", "Alpha", 2020, 1, 1, 10, 10);
+    Publication p3 = make_pub("B", "Petrov", "P.P.", "Beta", 2021, 2, 0, 20, 20);
+    Publication p4 = make_pub("A", "Ivanov", "A.A.", "Alpha", 2020, 1, 1, 10, 10);
+    vlist_push(&vl, &p1);
+    vlist_push(&vl, &p2);
+    vlist_push(&vl, &p3);
+    vlist_push(&vl, &p4);
+
+    cycle_sort_vlist(&vl, cmp_asc);
+
+    ASSERT(is_sorted_asc(&vl));
+    ASSERT_EQ(vlist_get_size(&vl), 4);
+
+    vlist_clear(&vl);
+TEST_END
+
+TEST_BEGIN(cycle_sort_already_sorted)
+    VList vl;
+    vlist_init(&vl);
+
+    Publication p1 = make_pub("A", "Ivanov", "A.A.", "Alpha", 2020, 1, 1, 10, 10);
+    Publication p2 = make_pub("B", "Petrov", "P.P.", "Beta", 2021, 2, 0, 20, 20);
+    Publication p3 = make_pub("C", "Smith", "I.I.", "Nature", 2022, 3, 1, 30, 30);
+    Publication p4 = make_pub("D", "Johnson", "J.J.", "Delta", 2023, 4, 0, 40, 40);
+    vlist_push(&vl, &p1);
+    vlist_push(&vl, &p2);
+    vlist_push(&vl, &p3);
+    vlist_push(&vl, &p4);
+
+    cycle_sort_vlist(&vl, cmp_asc);
+
+    ASSERT(is_sorted_asc(&vl));
+
+    vlist_clear(&vl);
+TEST_END
+
+TEST_BEGIN(cycle_sort_reverse_sorted)
+    VList vl;
+    vlist_init(&vl);
+
+    Publication p1 = make_pub("D", "Johnson", "J.J.", "Delta", 2023, 4, 0, 40, 40);
+    Publication p2 = make_pub("C", "Smith", "I.I.", "Nature", 2022, 3, 1, 30, 30);
+    Publication p3 = make_pub("B", "Petrov", "P.P.", "Beta", 2021, 2, 0, 20, 20);
+    Publication p4 = make_pub("A", "Ivanov", "A.A.", "Alpha", 2020, 1, 1, 10, 10);
+    vlist_push(&vl, &p1);
+    vlist_push(&vl, &p2);
+    vlist_push(&vl, &p3);
+    vlist_push(&vl, &p4);
+
+    cycle_sort_vlist(&vl, cmp_asc);
+
+    ASSERT(is_sorted_asc(&vl));
+
+    Publication got0, got3;
+    vlist_get(&vl, 0, &got0);
+    vlist_get(&vl, 3, &got3);
+    ASSERT_EQ(pub_get_year(&got0), 2020);
+    ASSERT_EQ(pub_get_year(&got3), 2023);
+
+    vlist_clear(&vl);
+TEST_END
+
+TEST_BEGIN(cycle_sort_by_citations)
+    VList vl;
+    vlist_init(&vl);
+
+    Publication p1 = make_pub("A", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 100);
+    Publication p2 = make_pub("B", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 10);
+    Publication p3 = make_pub("C", "Smith", "I.I.", "Nature", 2020, 1, 1, 10, 50);
+    vlist_push(&vl, &p1);
+    vlist_push(&vl, &p2);
+    vlist_push(&vl, &p3);
+
+    cycle_sort_vlist(&vl, cmp_asc);
+
+    ASSERT(is_sorted_asc(&vl));
+
+    Publication got0, got1, got2;
+    vlist_get(&vl, 0, &got0);
+    vlist_get(&vl, 1, &got1);
+    vlist_get(&vl, 2, &got2);
+    ASSERT_EQ(pub_get_citations(&got0), 10);
+    ASSERT_EQ(pub_get_citations(&got1), 50);
+    ASSERT_EQ(pub_get_citations(&got2), 100);
+
+    vlist_clear(&vl);
+TEST_END
 
 
 
@@ -161,6 +253,10 @@ int main()
     RUN_TEST(cycle_sort_two_elements);
     RUN_TEST(cycle_sort_multiple_asc);
     RUN_TEST(cycle_sort_multiple_desc);
+    RUN_TEST(cycle_sort_with_duplicates);
+    RUN_TEST(cycle_sort_already_sorted);
+    RUN_TEST(cycle_sort_reverse_sorted);
+    RUN_TEST(cycle_sort_by_citations);
 
     printf("\nResults: %d/%d passed, %d failed\n", tests_passed, tests_run, tests_failed);
 
