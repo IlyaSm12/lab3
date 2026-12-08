@@ -169,18 +169,21 @@ void vlist_insert(VList *vl, int index, const Publication *pub)
 {
     if (index < 0 || index > vl->total_size) return;
     
-    Publication *temp = malloc(vl->total_size * sizeof(Publication));
-    for (int i = 0; i < vl->total_size; i++) {
+    int old_size = vl->total_size;
+    Publication *temp = malloc((old_size + 1) * sizeof(Publication));
+    if (!temp) return;
+
+    for (int i = 0; i < old_size; i++) {
         vlist_get(vl, i, &temp[i]);
     }
-    
-    for (int i = vl->total_size; i > index; i--) {
+
+    for (int i = old_size; i > index; i--) {
         temp[i] = temp[i - 1];
     }
     temp[index] = *pub;
-    
+
     vlist_clear(vl);
-    for (int i = 0; i <= vl->total_size; i++) {
+    for (int i = 0; i < old_size + 1; i++) {
         vlist_push(vl, &temp[i]);
     }
     
@@ -191,17 +194,20 @@ void vlist_erase(VList *vl, int index)
 {
     if (index < 0 || index >= vl->total_size) return;
     
-    Publication *temp = malloc(vl->total_size * sizeof(Publication));
-    for (int i = 0; i < vl->total_size; i++) {
+    int old_size = vl->total_size;
+    Publication *temp = malloc(old_size * sizeof(Publication));
+    if (!temp) return;
+    
+    for (int i = 0; i < old_size; i++) {
         vlist_get(vl, i, &temp[i]);
     }
-    
-    for (int i = index; i < vl->total_size - 1; i++) {
+
+    for (int i = index; i < old_size - 1; i++) {
         temp[i] = temp[i + 1];
     }
-    
+
     vlist_clear(vl);
-    for (int i = 0; i < vl->total_size - 1; i++) {
+    for (int i = 0; i < old_size - 1; i++) {
         vlist_push(vl, &temp[i]);
     }
     
