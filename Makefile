@@ -3,7 +3,7 @@ CFLAGS=-O2 -Iinclude
 TARGET=a.out
 
 
-LIB_SRC=command-line_arguments.c container.c print_table.c csv.c sortings.c generation.c struct_publication.c comparators.c sort_data.c container_VList.c
+LIB_SRC=command-line_arguments.c container.c print_table.c csv.c sortings.c generation.c struct_publication.c comparators.c sort_data.c container_VList.c cycle_sort_VList.c
 LIB_OBJ=$(LIB_SRC:%.c=%.o)
 LIB=libproject.dll
 
