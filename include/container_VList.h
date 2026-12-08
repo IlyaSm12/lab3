@@ -35,5 +35,5 @@ void vlist_insert(VList *vl, int index, const Publication *pub);
 void vlist_erase(VList *vl, int index);
 void vlist_swap(VList *vl, int index1, int index2);
 
-// void vlist_from_array(VList *vl, const Publication *array, int size);
-// Publication* vlist_to_array(const VList *vl, int *size);
+void vlist_from_array(VList *vl, const Publication *array, int size);
+Publication* vlist_to_array(const VList *vl, int *size);

@@ -207,3 +207,26 @@ void vlist_erase(VList *vl, int index)
     
     free(temp);
 }
+
+void vlist_from_array(VList *vl, const Publication *array, int size)
+{
+    vlist_clear(vl);
+    for (int i = 0; i < size; i++) {
+        vlist_push(vl, &array[i]);
+    }
+}
+
+Publication* vlist_to_array(const VList *vl, int *size)
+{
+    if (!size) return NULL;
+    
+    *size = vl->total_size;
+    if (vl->total_size == 0) return NULL;
+    
+    Publication *array = malloc(vl->total_size * sizeof(Publication));
+    for (int i = 0; i < vl->total_size; i++) {
+        vlist_get(vl, i, &array[i]);
+    }
+    
+    return array;
+}
