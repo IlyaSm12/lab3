@@ -224,8 +224,17 @@ Publication* vlist_to_array(const VList *vl, int *size)
     if (vl->total_size == 0) return NULL;
     
     Publication *array = malloc(vl->total_size * sizeof(Publication));
-    for (int i = 0; i < vl->total_size; i++) {
-        vlist_get(vl, i, &array[i]);
+    if (!array) return NULL;
+    
+
+    int pos = vl->total_size;
+    
+    VListBlock *current = vl->head;
+    while (current) {
+        pos -= current->size;
+
+        memcpy(&array[pos], current->data, current->size * sizeof(Publication));
+        current = current->prev;
     }
     
     return array;
